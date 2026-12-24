@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 760 330" role="img" aria-labelledby="title desc">
+  <title id="title">慈裕宮正面插畫候選稿</title>
+  <desc id="desc">依慈裕宮正面照片繪製：中央高起主殿、左右連棟廟殿、紅瓦翹脊、剪黏裝飾、石柱與紅磚基座。</desc>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#fff9e9"/><stop offset="1" stop-color="#eadfc8"/></linearGradient>
+    <linearGradient id="tile" x2="0" y2="1"><stop stop-color="#d87545"/><stop offset=".55" stop-color="#a94435"/><stop offset="1" stop-color="#71372f"/></linearGradient>
+    <linearGradient id="stone" x2="0" y2="1"><stop stop-color="#b7aa91"/><stop offset="1" stop-color="#766e61"/></linearGradient>
+    <pattern id="brick" width="26" height="15" patternUnits="userSpaceOnUse">
+      <rect width="26" height="15" fill="#a94d3d"/><path d="M0 7.5H26M13 0V7.5M0 7.5V15M26 7.5V15" fill="none" stroke="#e2a178" stroke-width="1.2"/>
+    </pattern>
+    <pattern id="rooflines" width="12" height="8" patternUnits="userSpaceOnUse">
+      <path d="M0 1H12M0 5H12" stroke="#f2bd73" stroke-width="1" opacity=".8"/>
+    </pattern>
+    <g id="ridge-beast" stroke="#344c55" stroke-width="2" stroke-linejoin="round">
+      <path d="M0 0l8-8 3 5 8-8 2 7 9-3-5 8 7 3-11 2-7 7-5-7-10-1 6-5z" fill="#36a2a0"/>
+      <path d="M5 2l8-5 4 5-5 5z" fill="#df754a"/>
+      <circle cx="9" cy="-2" r="1.5" fill="#f6d06f" stroke="none"/>
+    </g>
+    <g id="small-figure" stroke="#58463b" stroke-width="1.5" stroke-linecap="round">
+      <circle cy="-10" r="3.5" fill="#d8a66e"/><path d="M-5-13q5-6 10 0" fill="#243b49"/><path d="M0-6v13M0-2l-5 5m5-5 5 5M0 7l-4 7m4-7 4 7" fill="none"/>
+    </g>
+  </defs>
+
+  <!-- neutral ground, so the candidate can be judged independently of the map -->
+  <rect width="760" height="330" rx="12" fill="url(#sky)"/>
+  <path d="M45 302H715" stroke="#b9a98e" stroke-width="3"/>
+  <path d="M90 302h580" stroke="#d7c9b0" stroke-width="12" opacity=".55"/>
+
+  <!-- broad lower wings and brick plinth -->
+  <path d="M83 168Q118 151 173 156H587Q642 151 677 168V280H83Z" fill="#eee3cb" stroke="#574b41" stroke-width="4"/>
+  <path d="M91 236H669V279H91Z" fill="url(#brick)" stroke="#63483a" stroke-width="3"/>
+  <path d="M79 230H681V241H79Z" fill="#61483c"/>
+  <path d="M94 229H666V234H94Z" fill="#e7b36e"/>
+
+  <!-- side halls: open bays, heavy stone posts, shadowed interiors -->
+  <g>
+    <path d="M111 176H287V230H111Z" fill="#d5c6a9" stroke="#594d41" stroke-width="3"/>
+    <path d="M123 183H275V228H123Z" fill="#443b36"/>
+    <path d="M129 183h17v45h-17zm45 0h17v45h-17zm45 0h17v45h-17zm31 0h10v45h-10z" fill="url(#stone)" stroke="#514a40" stroke-width="2"/>
+    <path d="M483 176H659V230H483Z" fill="#d5c6a9" stroke="#594d41" stroke-width="3"/>
+    <path d="M493 183H647V228H493Z" fill="#443b36"/>
+    <path d="M493 183h10v45h-10zm31 0h17v45h-17zm45 0h17v45h-17zm45 0h17v45h-17z" fill="url(#stone)" stroke="#514a40" stroke-width="2"/>
+  </g>
+
+  <!-- central raised hall -->
+  <path d="M278 119Q380 91 482 119V235H278Z" fill="#b8543e" stroke="#573d35" stroke-width="4"/>
+  <path d="M295 133H465V224H295Z" fill="#ead9b8" stroke="#624b3b" stroke-width="3"/>
+  <path d="M306 143H454V224H306Z" fill="#a94736"/>
+  <path d="M317 148h13v76h-13zm101 0h13v76h-13z" fill="url(#stone)" stroke="#51493e" stroke-width="2"/>
+  <path d="M347 158H413V224H347Z" fill="#382f2b" stroke="#d7b77c" stroke-width="4"/>
+  <path d="M355 166H405V224H355Z" fill="#201f1d"/>
+  <path d="M278 126H482V137H278Z" fill="#e6b36c" stroke="#65473a" stroke-width="2"/>
+  <path d="M290 140h180v5H290z" fill="#426c6c"/>
+
+  <!-- central roof: layered ceramic tiles with pronounced rising tips -->
+  <path d="M252 124Q301 91 330 73Q380 40 430 73Q459 91 508 124L500 136Q453 120 427 104Q380 76 333 104Q307 120 260 136Z" fill="url(#tile)" stroke="#493a35" stroke-width="5" stroke-linejoin="round"/>
+  <path d="M271 122Q319 96 341 83Q380 61 419 83Q441 96 489 122" fill="none" stroke="#f1c178" stroke-width="5"/>
+  <path d="M279 125Q326 104 345 94Q380 76 415 94Q434 104 481 125" fill="none" stroke="#425f67" stroke-width="4"/>
+  <path d="M289 124Q333 108 350 100Q380 87 410 100Q427 108 471 124" fill="none" stroke="#e9b66e" stroke-width="3"/>
+  <path d="M260 130Q310 119 340 104Q380 85 420 104Q450 119 500 130L496 139Q448 131 419 117Q380 98 341 117Q312 131 264 139Z" fill="url(#rooflines)" opacity=".9"/>
+  <path d="M247 123q13-15 25-3l-9 16-20 4zM513 123q-13-15-25-3l9 16 20 4z" fill="#c45d40" stroke="#493a35" stroke-width="3"/>
+  <path d="M368 64q12-21 24 0l-5 16h-14z" fill="#d4a84f" stroke="#57483d" stroke-width="3"/>
+  <path d="M375 58l5-15 5 15" fill="none" stroke="#406b75" stroke-width="4"/>
+  <use href="#ridge-beast" x="310" y="91"/>
+  <use href="#ridge-beast" x="450" y="91" transform="translate(900 0) scale(-1 1)"/>
+  <use href="#small-figure" x="379" y="57"/>
+
+  <!-- continuous wing roofs, lower than the central roof -->
+  <path d="M72 169Q131 135 184 147L279 170L273 181Q207 162 182 161Q131 157 82 181Z" fill="url(#tile)" stroke="#493a35" stroke-width="4"/>
+  <path d="M488 170L576 147Q629 135 688 169L678 181Q629 157 578 161Q550 162 494 181Z" fill="url(#tile)" stroke="#493a35" stroke-width="4"/>
+  <path d="M91 169Q141 149 181 155L268 176M669 169Q619 149 579 155L492 176" fill="none" stroke="#ecc078" stroke-width="4"/>
+  <path d="M84 176Q137 158 180 164L267 183M676 176Q623 158 580 164L493 183" fill="none" stroke="#416b70" stroke-width="3"/>
+  <path d="M75 170q10-15 20-8l-5 17-16 7zM685 170q-10-15-20-8l5 17 16 7z" fill="#c45d40" stroke="#493a35" stroke-width="3"/>
+  <use href="#ridge-beast" x="165" y="151"/>
+  <use href="#ridge-beast" x="595" y="151" transform="translate(1190 0) scale(-1 1)"/>
+
+  <!-- lanterns and small details visible in the photograph -->
+  <g fill="#d3a04f" stroke="#634a37" stroke-width="2"><path d="M282 187h13v22h-13zM465 187h13v22h-13z"/><path d="M280 184h17v4h-17zm183 0h17v4h-17z"/></g>
+  <path d="M99 283H661" stroke="#463b34" stroke-width="5"/>
+</svg>
