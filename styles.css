@@ -229,3 +229,5 @@ main .tag{width:fit-content!important}
 .puz{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-bottom:10px}.quiz-overlay .puz button{aspect-ratio:1134/929;padding:0;border-width:1px;border-radius:4px;background-size:300% 200%;background-color:#f7f5ef}.quiz-overlay .puz button.sel{outline:4px solid #d4603a;outline-offset:-4px}
 .geo-btn{position:absolute;top:14px;right:10px;z-index:30;font:inherit;font-weight:700;font-size:14px;padding:11px 14px;border-radius:999px;border:2px solid #173f49;background:#ffd07a;color:#173f49;box-shadow:0 3px 8px #0003}
 .island-pin small{font-size:11px;font-weight:700;margin-left:4px;color:#b5472a}
+header{user-select:none;-webkit-user-select:none;touch-action:manipulation}
+body.demo-on header::after{content:'測試模式';position:absolute;left:0;top:calc(100% + 6px);background:#ffd07a;color:#173f49;border:2px solid #173f49;font-size:12px;font-weight:700;border-radius:99px;padding:2px 12px;white-space:nowrap}
