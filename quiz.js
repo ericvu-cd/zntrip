@@ -114,8 +114,13 @@ function show(level,i){
   return()=>{const picked=inputs.filter(c=>c.checked).map(c=>c.value);return p.t==='one'?picked[0]===p.ans:p.need.every(v=>picked.includes(v))&&picked.every(v=>p.need.includes(v)||p.extra.includes(v))}});
  const msg=el('p','quiz-msg'),go=el('button','quiz-go','送出答案'),next=el('button','',i===set.q.length-1?'看結果':'下一關 →');
  msg.setAttribute('role','status');
- go.onclick=()=>{const wrong=checks.map((f,k)=>f()?null:parts[k].label).filter(Boolean);if(!wrong.length){solved[i]=true;save();msg.textContent='答對了！'}else msg.textContent='再觀察看看：'+wrong.join('、')};
- next.onclick=()=>show(level,i+1);if(['draw','spot','pics'].includes(parts[0].t))go.hidden=true;box.append(go,next,msg);if(level==='basic'&&page===4)loupe(box.querySelector('.quiz-page'));box.scrollTop=0}
+ go.onclick=()=>{const wrong=checks.map((f,k)=>f()?null:parts[k].label).filter(Boolean);if(!wrong.length){solved[i]=true;save();feedback(i===set.q.length-1?'答對了！按「看結果」':'答對了！按「下一關」繼續')}else feedback('再觀察看看：'+wrong.join('、'))};
+ next.onclick=()=>show(level,i+1);if(['draw','spot','pics'].includes(parts[0].t))go.hidden=true;const foot=el('div','quiz-foot'),row=el('div','quiz-actions');row.append(go,next);foot.append(msg,row);box.append(foot);
+ const bar=el('div','quiz-bar'),fill=el('i');fill.style.width=(i+1)/set.q.length*100+'%';bar.append(fill);head.after(bar);
+ const ready=()=>{const ok=!!solved[i];next.classList.toggle('quiz-go',ok);go.classList.toggle('quiz-go',!ok)};ready();
+ const feedback=text=>{msg.textContent=text;msg.className='quiz-msg '+(solved[i]&&text.startsWith('答對')?'good':'bad');ready()};
+ box.onchange=box.oninput=()=>{msg.textContent='';msg.className='quiz-msg'};
+ box.onpointerup=()=>setTimeout(ready,50);if(level==='basic'&&page===4)loupe(box.querySelector('.quiz-page'));box.scrollTop=0}
 function card(){
  const list=document.querySelector('main .mission-list');document.querySelector('.quiz-card')?.remove();
  if(!list||!list.textContent.includes('屋脊'))return;

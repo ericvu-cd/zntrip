@@ -205,3 +205,14 @@ main .tag{width:fit-content!important}
 .places{display:grid;grid-template-columns:1fr 1fr;gap:6px}.quiz-overlay .places button{padding:8px;text-align:left}
 .match{position:relative}.match svg{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.match-row{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.match-row+.match-row{margin-top:64px}
 .quiz-overlay .god{padding:4px}.god img{display:block;width:100%}.god span{font-size:14px;font-weight:700}.quiz-overlay .say{padding:8px;font-size:14px;line-height:1.5}
+
+/* 作答體驗 */
+.quiz-overlay{padding-bottom:0}
+.quiz-bar{height:8px;margin-top:10px;background:#1f344022;border-radius:99px;overflow:hidden}.quiz-bar i{display:block;height:100%;background:#1d6b45}
+.quiz-page{max-height:42vh}.spot .quiz-page{max-height:none}
+.quiz-overlay label:has(input[type=radio]),.quiz-overlay label:has(input[type=checkbox]){border:2px solid #1f344055;border-radius:12px;padding:12px 14px!important;margin:8px 0;min-height:52px;box-sizing:border-box;cursor:pointer;font-size:17px}
+.quiz-overlay label:has(input:checked){border-color:#1d6b45;background:#e3f2e8;font-weight:700;box-shadow:0 0 0 2px #1d6b45}
+.quiz-foot{position:sticky;bottom:0;z-index:5;background:#f4f1e6;border-top:2px solid #1f344033;padding:10px 0 calc(12px + env(safe-area-inset-bottom,0px));margin-top:14px}
+.quiz-actions{display:flex;gap:10px}.quiz-overlay .quiz-actions button{flex:1;min-height:52px;font-size:17px;font-weight:700;margin:0}.quiz-actions button[hidden]{display:none}
+.quiz-foot .quiz-msg{margin:0 0 8px;padding:10px 12px;border-radius:12px}.quiz-foot .quiz-msg:empty{display:none}
+.quiz-msg.good{background:#1d8a4b;color:#fff}.quiz-msg.bad{background:#fde3df;color:#a52517}
