@@ -34,7 +34,7 @@ const box=el('div','quiz-overlay');box.hidden=true;document.body.append(box);
 
 const mark=(node,ok)=>{node.classList.add(ok?'right':'wrong');node.dataset.mark=ok?'✓ 答對':'✗ 再想想'};
 const EXTRA={
- draw(wrap,win){const c=el('canvas','draw-pad');c.width=600;c.height=600;c.setAttribute('aria-label','畫龍的空白框');const x=c.getContext('2d');x.lineWidth=7;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#1f3440';
+ draw(wrap,win){const c=el('canvas','draw-pad');c.width=600;c.height=600;c.setAttribute('aria-label','畫龍的空白框');const x=c.getContext('2d');x.lineWidth=7;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#173f49';
   let on=false,drawn=false;const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*600/r.height]};
   c.onpointerdown=e=>{on=true;c.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...at(e))};
   c.onpointermove=e=>{if(!on)return;x.lineTo(...at(e));x.stroke();drawn=true};c.onpointerup=c.onpointercancel=()=>on=false;
@@ -86,13 +86,23 @@ Object.assign(EXTRA,{
   const says=['我教人民耕種、嚐百草，最適合當代班人！','我是土地之神，田頭田尾都歸我管，我才是最佳代班人！','我統帥五營，身手矯捷、武功高強，找我當代班人準沒錯！'].map((t,n)=>{const b=btn('say',t);b.onclick=()=>{if(cur===null)return;for(const[k,v]of link)if(v===n)link.delete(k);link.set(cur,n);state=null;gods[cur].classList.remove('cur');cur=null;draw()};low.append(b);return b});
   const RIGHT=[1,2,0];
   const draw=()=>{const r=area.getBoundingClientRect();svg.innerHTML='';for(const[g,t]of link){const a=gods[g].getBoundingClientRect(),b=says[t].getBoundingClientRect(),l=document.createElementNS(svg.namespaceURI,'line');
-    for(const[k,v]of Object.entries({x1:a.left+a.width/2-r.left,y1:a.bottom-r.top,x2:b.left+b.width/2-r.left,y2:b.top-r.top,'stroke-width':5,stroke:state?(RIGHT[g]===t?'#1d8a4b':'#d63a2a'):'#1f3440'}))l.setAttribute(k,v);svg.append(l)}};
+    for(const[k,v]of Object.entries({x1:a.left+a.width/2-r.left,y1:a.bottom-r.top,x2:b.left+b.width/2-r.left,y2:b.top-r.top,'stroke-width':5,stroke:state?(RIGHT[g]===t?'#1d8a4b':'#d63a2a'):'#173f49'}))l.setAttribute(k,v);svg.append(l)}};
   area.append(top,low,svg);wrap.append(area);return()=>{state=true;draw();return RIGHT.every((t,g)=>link.get(g)===t)}}});
-function loupe(img){if(!img)return;img.onclick=null;const lens=el('div','lens');lens.hidden=true;const w=img.parentNode;w.classList.add('loupe');w.append(lens);
- const move=e=>{const r=img.getBoundingClientRect(),p=w.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(x<0||y<0||x>r.width||y>r.height){lens.hidden=true;return}lens.hidden=false;
-  lens.style.left=e.clientX-p.left-75+'px';lens.style.top=e.clientY-p.top-(y<170?-30:180)+'px';lens.style.backgroundImage=`url("${img.src}")`;lens.style.backgroundSize=`${r.width*2.8}px ${r.height*2.8}px`;lens.style.backgroundPosition=`${75-x*2.8}px ${75-y*2.8}px`};
- img.onpointerdown=e=>{img.setPointerCapture(e.pointerId);move(e)};img.onpointermove=move;img.onpointercancel=()=>lens.hidden=true;
- w.after(el('p','','手指按住圖片滑動，可以局部放大；數龍時慢慢找。'))}
+
+function viewer(source,alt){
+ const v=el('div','viewer'),im=el('img'),close=el('button','viewer-close','✕ 關閉'),tip=el('p','','雙指縮放・單指移動・點兩下放大或還原');
+ close.type='button';im.src=source;im.alt=alt;im.draggable=false;v.setAttribute('role','dialog');v.setAttribute('aria-label',alt);v.append(im,close,tip);document.body.append(v);
+ let s=1,x=0,y=0,last=0,moved=0;const f=new Map();
+ const draw=()=>{const mx=Math.max(0,(im.offsetWidth*s-v.clientWidth)/2),my=Math.max(0,(im.offsetHeight*s-v.clientHeight)/2);x=Math.max(-mx,Math.min(mx,x));y=Math.max(-my,Math.min(my,y));im.style.transform=`translate(${x}px,${y}px) scale(${s})`};
+ const zoom=(k,px,py)=>{const n=Math.max(1,Math.min(5,s*k)),r=im.getBoundingClientRect();k=n/s;x+=(r.left+r.width/2-px)*(k-1);y+=(r.top+r.height/2-py)*(k-1);s=n;draw()};
+ const shut=()=>{v.remove();removeEventListener('keydown',esc)},esc=e=>{if(e.key==='Escape')shut()};addEventListener('keydown',esc);close.onclick=shut;close.focus();
+ im.onpointerdown=e=>{im.setPointerCapture(e.pointerId);if(!f.size)moved=0;f.set(e.pointerId,[e.clientX,e.clientY])};
+ im.onpointermove=e=>{const o=f.get(e.pointerId);if(!o)return;const n=[e.clientX,e.clientY];moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);
+  if(f.size===1){x+=n[0]-o[0];y+=n[1]-o[1];f.set(e.pointerId,n);draw();return}
+  const q=[...f].find(([id])=>id!==e.pointerId)[1],d=Math.hypot(o[0]-q[0],o[1]-q[1]);f.set(e.pointerId,n);if(d)zoom(Math.hypot(n[0]-q[0],n[1]-q[1])/d,(n[0]+q[0])/2,(n[1]+q[1])/2)};
+ im.onpointerup=e=>{f.delete(e.pointerId);if(f.size||moved>10){last=0;return}const now=Date.now();if(now-last<320){zoom(s>1?1/s:2.5,e.clientX,e.clientY);last=0}else last=now};
+ im.onpointercancel=e=>f.delete(e.pointerId);
+ v.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.15:.87,e.clientX,e.clientY)}}
 function show(level,i){
  const set=SETS[level],solved=done[level]||(done[level]={});box.hidden=false;box.innerHTML='';
  const head=el('div','quiz-head'),back=el('button','','← 返回');back.onclick=()=>{box.hidden=true;card()};
@@ -101,7 +111,7 @@ function show(level,i){
   if(set.pre==='bh')box.append(el('p','','最後想一想：你會請誰替海神娘娘代班？為什麼？'));
   const again=el('button','quiz-go','重新作答');again.onclick=()=>{done[level]={};save();show(level,0)};box.append(again);return}
  const [page,parts]=set.q[i];
- const pic=(name,alt)=>{const im=el('img','quiz-page'),f=name+'.jpg';im.src=IMG[f]||'./assets/quiz/'+f;im.alt=alt;im.onclick=()=>im.classList.toggle('zoom');const w=el('div','quiz-pic');w.append(im);return w};
+ const pic=(name,alt)=>{const im=el('img','quiz-page'),f=name+'.jpg';im.src=IMG[f]||'./assets/quiz/'+f;im.alt=alt;im.onclick=()=>viewer(im.src,alt);const w=el('div','quiz-pic');w.append(im);return w};
  box.append(el('p','',`第 ${i+1} / ${set.q.length} 關${solved[i]?'　✓ 已答對':''}`),el('p','quiz-ask',HINT[level][page]));
  if(!(level==='basic'&&[2,3,6,8].includes(page))&&!(level==='advanced'&&[7,11].includes(page)))box.append(pic(`${set.pre}-${page}`,`第 ${i+1} 關圖片`));
  const win=()=>{solved[i]=true;save()};
@@ -120,7 +130,7 @@ function show(level,i){
  const ready=()=>{const ok=!!solved[i];next.classList.toggle('quiz-go',ok);go.classList.toggle('quiz-go',!ok)};ready();
  const feedback=text=>{msg.textContent=text;msg.className='quiz-msg '+(solved[i]&&text.startsWith('答對')?'good':'bad');ready()};
  box.onchange=box.oninput=()=>{msg.textContent='';msg.className='quiz-msg'};
- box.onpointerup=()=>setTimeout(ready,50);if(level==='basic'&&page===4)loupe(box.querySelector('.quiz-page'));box.scrollTop=0}
+ box.onpointerup=()=>setTimeout(ready,50);box.scrollTop=0}
 function card(){
  const list=document.querySelector('main .mission-list');document.querySelector('.quiz-card')?.remove();
  if(!list||!list.textContent.includes('屋脊'))return;
