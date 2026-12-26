@@ -227,3 +227,5 @@ main .tag{width:fit-content!important}
 .stage b{width:32px;height:32px;border-radius:50%;background:#173f4918;display:flex;align-items:center;justify-content:center;flex:none}.stage span{flex:1;font-weight:700;font-size:17px}.stage em{font-style:normal;font-size:13px;color:#667}
 .quiz-overlay .stage.done{background:#1d8a4b;border-color:#1d8a4b;color:#fff}.stage.done b{background:#fff;color:#1d8a4b}.stage.done em{color:#fff;font-weight:700}
 .puz{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-bottom:10px}.quiz-overlay .puz button{aspect-ratio:1134/929;padding:0;border-width:1px;border-radius:4px;background-size:300% 200%;background-color:#f7f5ef}.quiz-overlay .puz button.sel{outline:4px solid #d4603a;outline-offset:-4px}
+.geo-btn{position:absolute;top:14px;right:10px;z-index:30;font:inherit;font-weight:700;font-size:14px;padding:11px 14px;border-radius:999px;border:2px solid #173f49;background:#ffd07a;color:#173f49;box-shadow:0 3px 8px #0003}
+.island-pin small{font-size:11px;font-weight:700;margin-left:4px;color:#b5472a}

@@ -43,3 +43,28 @@ document.querySelectorAll("[data-island]").forEach(b=>{b.onclick=()=>navigateToS
 if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)document.querySelector(".town-stage svg").pauseAnimations();
 
 function completeTemplePuzzle(){done.temple=true;localStorage.setItem('zhunan-two-done',JSON.stringify(done));const text='完成慈裕宮屋脊拼圖。這項紀錄只屬於慈裕宮。';if(handbook[0])handbook[0].text=text;else handbook[0]={date:new Intl.DateTimeFormat('zh-TW',{dateStyle:'medium'}).format(new Date()),text,clues:{}};saveHandbook();renderHandbook()}
+
+/* 自動偵測到站 */
+(()=>{
+const world=document.querySelector('.world'),btn=document.createElement('button');btn.type='button';btn.className='geo-btn';btn.textContent='📍 開啟定位';world.append(btn);
+let watch=null,inside=null;
+const badge=(i,text)=>{const pin=document.querySelector('.town-stage .island-pin[data-island="'+i+'"]');if(!pin)return;let n=pin.querySelector('small');if(!n){n=document.createElement('small');pin.append(n)}n.textContent=text};
+function arrive(i){
+  document.querySelector('.town-stage .island-pin[data-island="'+i+'"]').click();
+  let tries=0;const t=setInterval(()=>{const go=document.querySelector('.location-actions .primary');if(playerSite===i&&go){go.click();clearInterval(t);toast('已到達'+(i===0?'慈裕宮':'陳家古厝')+'，任務開啟！');if(navigator.vibrate)navigator.vibrate(200)}else if(++tries>40)clearInterval(t)},250)}
+function update(p){
+  const d=SITE_GPS.map(s=>Math.round(metersTo(p.coords,s))),near=d[0]<=d[1]?0:1;
+  d.forEach((m,i)=>badge(i,m<=ARRIVE_METERS?' 已到達':m<1000?' '+m+'m':' '+(m/1000).toFixed(1)+'km'));
+  btn.textContent=p.coords.accuracy>60?'📍 訊號偏弱':'📍 定位中';
+  if(inside!==null&&d[inside]>ARRIVE_METERS+25)inside=null;
+  const quiz=document.querySelector('.quiz-overlay');
+  if(d[near]<=ARRIVE_METERS&&p.coords.accuracy<=60&&inside!==near&&(!quiz||quiz.hidden)){inside=near;arrive(near)}}
+function stop(text){if(watch!==null)navigator.geolocation.clearWatch(watch);watch=null;inside=null;btn.textContent=text;try{localStorage.removeItem('zhunan-geo')}catch(e){}}
+function start(){
+  if(!navigator.geolocation){stop('📍 不支援定位');return}
+  btn.textContent='📍 定位中…';try{localStorage.setItem('zhunan-geo','1')}catch(e){}
+  watch=navigator.geolocation.watchPosition(update,e=>{if(e.code===1)stop('📍 定位未允許');else btn.textContent='📍 搜尋訊號中'},{enableHighAccuracy:true,maximumAge:5000,timeout:20000})}
+btn.addEventListener('pointerdown',e=>e.stopPropagation());
+btn.onclick=()=>{if(watch===null)start();else{stop('📍 開啟定位');document.querySelectorAll('.island-pin small').forEach(n=>n.remove())}};
+let on=false;try{on=localStorage.getItem('zhunan-geo')==='1'}catch(e){}if(on)start();
+})();
