@@ -221,3 +221,9 @@ main .tag{width:fit-content!important}
 .viewer-close{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:12px;font:inherit;font-weight:700;padding:12px 18px;border-radius:999px;border:0;background:#ffd07a;color:#173f49}
 .viewer p{position:absolute;bottom:calc(10px + env(safe-area-inset-bottom,0px));left:0;right:0;margin:0;text-align:center;color:#fff;font-size:14px;pointer-events:none;text-shadow:0 1px 3px #000}
 .quiz-pic:not(.loupe):not(.spot):has(.quiz-page)::after{content:'🔍 點圖看大圖';display:block;text-align:right;font-size:13px;color:#516670}
+.mission-list[hidden]{display:none!important}
+.stage-list{display:flex;flex-direction:column;gap:10px}
+.quiz-overlay .stage{display:flex;align-items:center;gap:12px;width:100%;min-height:58px;text-align:left;margin:0;border:2px solid #173f4955}
+.stage b{width:32px;height:32px;border-radius:50%;background:#173f4918;display:flex;align-items:center;justify-content:center;flex:none}.stage span{flex:1;font-weight:700;font-size:17px}.stage em{font-style:normal;font-size:13px;color:#667}
+.quiz-overlay .stage.done{background:#1d8a4b;border-color:#1d8a4b;color:#fff}.stage.done b{background:#fff;color:#1d8a4b}.stage.done em{color:#fff;font-weight:700}
+.puz{display:grid;grid-template-columns:repeat(3,1fr);gap:3px;margin-bottom:10px}.quiz-overlay .puz button{aspect-ratio:1134/929;padding:0;border-width:1px;border-radius:4px;background-size:300% 200%;background-color:#f7f5ef}.quiz-overlay .puz button.sel{outline:4px solid #d4603a;outline-offset:-4px}
