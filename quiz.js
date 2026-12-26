@@ -1,0 +1,128 @@
+(()=>{
+const IMG={};
+const T=(label,...ok)=>({t:'text',label,ok}), S=(label,opts,ans)=>({t:'one',label,opts,ans}), M=(label,opts,need,extra=[])=>({t:'multi',label,opts,need,extra});
+const PLACE='神桌底下,門神的衣服,屋頂上,石獅子的底座,香爐腳,內殿的樑上,門口的石雕'.split(',');
+const SPOT=['門神的衣服上','媽祖神殿內的樑上','香爐腳'], GOD=['我教人民耕種、嚐百草','我是土地之神，田頭田尾都歸我管','我統帥五營，身手矯捷、武功高強'];
+const SETS={
+basic:{name:'基本題',sub:'龍神躲貓貓',pre:'bl',q:[
+ [2,[{t:'draw',label:'在框裡畫出你的龍'}]],
+ [3,[{t:'spot',label:'直接點圖上的答案'}]],
+ [4,[S('有幾隻龍？',['1隻','2隻','3隻','4隻','5隻','6隻'],'3隻')]],
+ [5,[S('會飛的動物是？',['蝴蝶','喜鵲','蝙蝠','仙鶴','燕子','鳳凰'],'蝙蝠')]],
+ [6,[S('上面的圖在哪裡？',SPOT,'香爐腳'),S('中間的圖在哪裡？',SPOT,'門神的衣服上'),S('下面的圖在哪裡？',SPOT,'媽祖神殿內的樑上')]],
+ [7,[{t:'pics',label:'點選牠們在搶的東西'}]],
+ [8,[{t:'zhuyin',label:'點空格，再點下面的注音'}]]]},
+advanced:{name:'進階題',sub:'誰來代班？',pre:'bh',q:[
+ [2,[S('找出原因（選項依圖下由左到右）',['母獅嘴裡有東西不能開口','傳統觀念認為女性不要開口多言較好','母獅害羞','雕刻師傅偷懶'],'傳統觀念認為女性不要開口多言較好')]],
+ [3,[{t:'eq',label:'神獸飛行加速器'}]],
+ [4,[T('富紳的全名','陳安瀾')]],
+ [5,[T('竹南舊地名','中港'),T('歷史最悠久的媽祖廟','慈裕宮'),T('石獅題字年號','乾隆'),T('廟前的橋名','日出橋')]],
+ [6,[{t:'animal',label:'海線選民（選兩張圖）',opts:['魚','章魚','海星','烏龜'],need:['章魚','烏龜']},{t:'animal',label:'山線選民（選一張圖）',opts:['兔','蛇','象'],need:['象']}]],
+ [7,[{t:'place',label:'先點龍子，再點牠藏身的地方'}]],
+ [8,[T('吵架的一方（地名或族群）','泉州人','泉州','中港'),T('另一方','漳州人','漳州','後龍')]],
+ [9,[{t:'colors',label:'點選用到的顏色'}]],
+ [10,[T('第一個空白年號（乾隆之後）','嘉慶'),T('第二個空白年號（日治時期）','大正')]],
+ [11,[{t:'match',label:'連連看：先點神明，再點政見'}]]]}};
+const HINT={"basic": {"2": "龍長什麼樣子？聽一聽龍的化身口訣，把牠畫出來！畫完就能看答案。", "3": "要進廟門可不簡單！海神娘娘找了超級威武的動物幫忙守門，是誰呢？", "4": "有龍躲在石雕裡！找一找，數一數有幾隻。", "5": "愛玩的龍找朋友比賽飛行，石雕上有四隻會飛的動物，牠們是什麼？", "6": "龍神很會躲貓貓！下面三張圖，各在廟裡的哪裡？", "7": "兩隻龍神玩到吵架了！牠們在搶中間的什麼東西？（到現場找找看）", "8": "龍神啊！媽祖娘娘在呼叫你。在慈裕宮哪裡有看到龍神呢？通通記下來！"}, "advanced": {"2": "廟門前的母石獅為什麼閉著嘴？從右上角的海神娘娘往下走爬梯子，遇到橫線一定要轉彎。", "3": "大門兩邊的石雕出自不同師父。算一算：有翅膀的動物 × 天官總人數 = 飛行秒速。", "4": "大正年間地方士紳募款修廟。讀一讀舊報紙，找出捐獻對聯與石牆的富紳全名。（點圖可放大）", "5": "地方知識小神通：從字格裡找出答案。", "6": "龍柱腳刻了海線和山線的生物。問號處是什麼？", "7": "龍子在廟裡躲貓貓。看說明和圖片，選出牠們藏身的地方。", "8": "後殿石碑記載著哪兩個族群（或地方）的人在吵架？（點圖可放大）", "9": "這不是打破碗，是傳統工藝「剪黏」。找到殿內的屋脊，作品用了哪些顏色的碗？", "10": "清朝多位皇帝在宮內石柱、匾額留名。依年份表填出兩個空白年號。", "11": "候選人發表政見，下面三段話各是哪位神明說的？"}};
+Object.assign(HINT.advanced,{"2": "廟門前一對石獅子，怎麼母獅嘴巴緊閉呢？\n找出原因爬梯子上去找到海神娘娘（爬梯子遇到彎一定要轉）。", "3": "海神娘娘需要有翅膀的神獸先去幫忙探路！\n大門上的石雕因為請了兩位不同師父製作，呈現兩種不同的風格，請找出有翅膀的動物加上多位天官的神力就可以加速前進喔！", "6": "神龍提議要投票選代班人，龍柱上山海產也要加入投票。\n廟前的龍柱石雕很特別，尤其是柱腳用石頭雕刻了不同的山線與海線生物，請找出問號處的生物。", "7": "龍的九個兒子天天在媽祖身邊，也要加入選戰呀！\n龍子神出鬼沒，經常在廟裡躲貓貓，找找他們在哪裡，選出龍子藏身之處的英文代號。", "9": "啊，有人把打破的碗藏在屋頂上啊！來去報告媽祖！\n這不是打破碗喔，是一種傳統工藝叫「剪黏」。代班人要有藝術鑑賞能力好嗎？找到上圖殿內的屋脊，作品用了哪些顏色碗盤呢？", "10": "報告媽祖娘娘，有人怎麼在石柱上刻字呀！\n自清朝開始各朝代的君主都對媽祖敬畏三分，紛紛在宮內的石柱、匾額上留名，這些帝王適合當代班人嗎？\n想一想，下方年份表上空白處的年號是什麼。", "11": "這些都是代班候選人，聽聽他們的政見發表吧！\n連連看，下方政見發表是哪個神明提出的？"});
+const KEY='zhunan-temple-quiz';
+let done={};try{done=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
+const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
+const norm=s=>s.replace(/[\s　]/g,'').replace(/臺/g,'台');
+const box=el('div','quiz-overlay');box.hidden=true;document.body.append(box);
+
+const mark=(node,ok)=>{node.classList.add(ok?'right':'wrong');node.dataset.mark=ok?'✓ 答對':'✗ 再想想'};
+const EXTRA={
+ draw(wrap,win){const c=el('canvas','draw-pad');c.width=600;c.height=600;c.setAttribute('aria-label','畫龍的空白框');const x=c.getContext('2d');x.lineWidth=7;x.lineCap='round';x.lineJoin='round';x.strokeStyle='#1f3440';
+  let on=false,drawn=false;const at=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*600/r.width,(e.clientY-r.top)*600/r.height]};
+  c.onpointerdown=e=>{on=true;c.setPointerCapture(e.pointerId);x.beginPath();x.moveTo(...at(e))};
+  c.onpointermove=e=>{if(!on)return;x.lineTo(...at(e));x.stroke();drawn=true};c.onpointerup=c.onpointercancel=()=>on=false;
+  const clear=el('button','','清除重畫'),done_=el('button','quiz-go','畫好了，看答案'),out=el('div'),tip=el('p','quiz-msg');
+  clear.onclick=()=>{x.clearRect(0,0,600,600);drawn=false;out.innerHTML='';tip.textContent=''};
+  done_.onclick=()=>{if(!drawn){tip.textContent='先在框裡畫一畫喔！';return}tip.textContent='';out.innerHTML='';const im=el('img','quiz-page');im.src=IMG['dragon.jpg']||'./assets/quiz/dragon.jpg';im.alt='龍的參考圖';
+   out.append(im,el('p','quiz-ask','化身口訣：鹿角、蝦目、狗鼻、牛嘴、獅鬃、鯰鬚、鷹爪、魚鱗、蛇身、火焰'));win()};
+  wrap.append(c,clear,done_,tip,out);return()=>true},
+ spot(wrap,win,pic){const w=pic('bl-3','五個圖案'),stage=el('div','spot');stage.append(w.firstChild);stage.firstChild.onclick=null;const tip=el('p','quiz-msg');
+  for(const[name,l,t,ly]of[['牛',18,14,29.5],['螃蟹',80,15,29.5],['蝴蝶',14,73,89.5],['石獅',81,73,89.5]]){const b=el('button','hot'),tag=el('button','hot-name',name);b.type=tag.type='button';b.setAttribute('aria-label',name);b.tabIndex=-1;b.style.left=tag.style.left=l+'%';b.style.top=t+'%';tag.style.top=ly+'%';
+   b.onclick=tag.onclick=()=>{const ok=name==='石獅';stage.querySelectorAll('.right,.wrong').forEach(n=>n.classList.remove('right','wrong'));stage.querySelectorAll('.hot-name').forEach(n=>n.textContent=n.dataset.name);b.classList.add(ok?'right':'wrong');tag.classList.add(ok?'right':'wrong');tag.textContent=(ok?'✓ ':'✗ ')+name;tip.textContent=ok?'答對了！石獅幫忙守門。':'不是這一個，再找找看。';if(ok)win()};tag.dataset.name=name;stage.append(b,tag)}
+  wrap.append(stage,tip);return()=>true},
+ pics(wrap,win){const grid=el('div','pics'),tip=el('p','quiz-msg'),svg=b=>`<svg viewBox="0 0 100 100" fill="#f2b92c" stroke="#8a5a12" stroke-width="3" stroke-linejoin="round" aria-hidden="true">${b}</svg>`;
+  const tier=(y,w)=>`<path d="M${50-w} ${y}q${w} -10 ${2*w} 0l-7 -2v12H${57-w}v-12z"/>`;
+  for(const[name,art]of[['寶珠','<path d="M50 8q6 18 20 20q-2-10 4-14q14 26 0 40H26Q10 40 28 18q0 12 8 14q14-8 14-24z" fill="#e0582f"/><circle cx="50" cy="60" r="22"/><path d="M28 88h44l-8-10H36z"/>'],['寶塔','<circle cx="50" cy="9" r="5"/>'+tier(24,18)+tier(42,24)+tier(60,30)+'<path d="M22 78h56v14H22z"/>'],['葫蘆','<circle cx="50" cy="32" r="17"/><circle cx="50" cy="66" r="26"/><path d="M46 16q0-12 14-10" fill="none"/><path d="M36 46h28" stroke="#c4462f" stroke-width="6"/>'],['香爐','<path d="M24 38h52q8 36-26 38Q16 74 24 38z"/><path d="M18 30h64v10H18zM30 74l-6 18M70 74l6 18M50 76v16"/><path d="M42 26q-8-10 0-18M58 26q-8-10 0-18" fill="none"/>']]){
+   const b=el('button','pic-card');b.type='button';b.setAttribute('aria-label',name);b.innerHTML=svg(art);b.append(el('span','',name));
+   b.onclick=()=>{const ok=name==='寶塔';grid.querySelectorAll('.wrong').forEach(n=>n.classList.remove('wrong'));mark(b,ok);tip.textContent=ok?'答對了！牠們在搶寶塔。':'看看上面屋頂的中間，再選一次。';if(ok)win()};grid.append(b)}
+  wrap.append(grid,tip);return()=>true},
+ zhuyin(wrap,win){const words=[[['ㄓ',['ㄨ'],'ˋ'],['ㄗ',[],'˙']],[['ㄨ',[],''],['ㄉ',['ㄧ','ㄥ'],'ˇ']],[['ㄑㄧ',['ㄤ'],'ˊ'],['',['ㄅ','ㄧ'],'ˋ']]];
+  const slots=[];let cur=null;const pick=n=>{cur?.classList.remove('cur');cur=n;n?.classList.add('cur')};
+  const table=el('div','zy-table');table.append(el('b','','我在'));words.forEach(word=>{const row=el('div','zy-word');for(const[given,blanks,tone]of word){const col=el('div','zy');if(given)col.append(el('span','',given));
+    for(const want of blanks){const b=el('button','slot');b.type='button';b.setAttribute('aria-label','空格');b.dataset.want=want;b.onclick=()=>{b.textContent='';b.classList.remove('right','wrong');pick(b)};slots.push(b);col.append(b)}if(tone)col.append(el('i','',tone));row.append(col)}table.append(row)});table.append(el('b','','看到龍'));wrap.append(table);
+  const bank=el('div','bank');for(const sym of ['ㄅ','ㄆ','ㄤ','ㄢ','ㄨ','ㄩ','ㄧ','ㄥ','ㄣ','ㄠ']){const b=el('button','',sym);b.type='button';b.onclick=()=>{const t=cur||slots.find(n=>!n.textContent);if(!t)return;t.textContent=sym;t.classList.remove('right','wrong');pick(slots.find(n=>!n.textContent)||null)};bank.append(b)}
+  wrap.append(bank);pick(slots[0]);
+  return()=>slots.map(n=>{const ok=n.textContent===n.dataset.want;n.classList.remove('cur','right','wrong');n.classList.add(ok?'right':'wrong');return ok}).every(Boolean)}};
+
+const src=n=>IMG[n+'.jpg']||'./assets/quiz/'+n+'.jpg';
+const btn=(cls,text)=>{const b=el('button',cls,text);b.type='button';return b};
+const same=(a,b)=>a.length===b.length&&b.every(v=>a.includes(v));
+const toggle=(b,single,group)=>{if(single)group.querySelectorAll('button').forEach(n=>n!==b&&n.setAttribute('aria-pressed','false'));b.setAttribute('aria-pressed',b.getAttribute('aria-pressed')==='true'?'false':'true')};
+const pressed=g=>[...g.querySelectorAll('[aria-pressed="true"]')].map(b=>b.getAttribute('aria-label'));
+const ART={'魚':'<path d="M18 50q28-32 56 0q-28 32-56 0zM74 50l20-18v36z"/><circle cx="34" cy="45" r="3" fill="#111"/>','海星':'<path d="M50 8l11 29 31 2-24 20 8 31-26-17-26 17 8-31L8 39l31-2z"/>','兔':'<ellipse cx="38" cy="24" rx="8" ry="20"/><ellipse cx="62" cy="24" rx="8" ry="20"/><circle cx="50" cy="62" r="28"/><path d="M40 58v4M60 58v4M44 72q6 6 12 0"/>','蛇':'<path d="M14 82q30 12 38-6T40 56q-20-14 2-24t30 4" stroke-width="9"/><circle cx="76" cy="36" r="9"/>'};
+const FILE={'章魚':'a-octopus','烏龜':'a-turtle','象':'a-elephant'};
+Object.assign(EXTRA,{
+ eq(wrap){const row=el('div','eq'),field=(name)=>{const l=el('label'),i=el('input');i.inputMode='numeric';i.setAttribute('aria-label',name);l.append(i,el('span','',name));return[l,i]};
+  const[a,x]=field('有翅膀的動物'),[b,y]=field('總人數'),[c,z]=field('飛行秒速');row.append(a,el('b','','×'),b,el('b','','='),c);wrap.append(row);return()=>x.value.trim()==='8'&&y.value.trim()==='6'&&z.value.trim()==='48'},
+ animal(wrap,win,pic,p){const g=el('div','pics');for(const name of p.opts){const b=btn('pic-card');b.setAttribute('aria-label',name);b.setAttribute('aria-pressed','false');
+   if(FILE[name]){const im=el('img');im.src=src(FILE[name]);im.alt='';b.append(im)}else b.innerHTML=`<svg viewBox="0 0 100 100" fill="#fff" stroke="#111" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">${ART[name]}</svg>`;
+   b.onclick=()=>toggle(b,p.need.length===1,g);g.append(b)}wrap.append(g);return()=>same(pressed(g),p.need)},
+ colors(wrap){const g=el('div','swatches');for(const[name,hex]of[['深綠','#2f5a27'],['紅','#e00'],['黃','#ffd966'],['灰','#808080'],['淺綠','#a9d08e'],['白','#fff']]){const b=btn('swatch');b.style.background=hex;b.setAttribute('aria-label',name);b.setAttribute('aria-pressed','false');b.onclick=()=>toggle(b,false,g);g.append(b)}wrap.append(g);return()=>same(pressed(g),['深綠','黃','淺綠','白'])},
+ place(wrap){const places='神桌底下,門神的衣服,屋頂上,石獅子的底座,香爐腳,內殿的樑上,門口的石雕'.split(','),list=el('div'),bank=el('div','places');let cur;
+  const cards=[['狻猊','形似獅子，喜靜不喜動，好坐，又喜歡煙火。','E'],['椒圖','形狀像螺蚌，好閉，最反感別人進入牠的巢穴，鋪首銜環為其形象。','B'],['鰲魚','龍頭魚身，習性好張望，是廟宇殿頂、堂塔樓閣等高處的龍。','F']].map(([name,text,ans],n)=>{
+   const c=btn('son'),im=el('img'),info=el('span'),slot=el('em','','？');im.src=src('s-'+n);im.alt=name+'的照片';info.append(el('b','',name),el('small','',text),slot);c.append(im,info);const o={c,slot,ans,pick:''};c.onclick=()=>select(o);list.append(c);return o});
+  const select=o=>{cur=o;cards.forEach(k=>k.c.classList.toggle('cur',k===o))};
+  places.forEach((name,n)=>{const code='ABCDEFG'[n],b=btn('',code+' '+name);b.onclick=()=>{cur.pick=code;cur.slot.textContent=code+' '+name;cur.c.classList.remove('right','wrong');select(cards.find(k=>!k.pick)||cur)};bank.append(b)});
+  wrap.append(list,bank);select(cards[0]);return()=>cards.map(k=>{const ok=k.pick===k.ans;k.c.classList.remove('right','wrong');k.c.classList.add(ok?'right':'wrong');return ok}).every(Boolean)},
+ match(wrap){const area=el('div','match'),top=el('div','match-row'),low=el('div','match-row'),svg=document.createElementNS('http://www.w3.org/2000/svg','svg'),link=new Map();let cur=null,state=null;
+  const gods=['土地公','哪吒三太子','神農大帝'].map((name,n)=>{const b=btn('god'),im=el('img');im.src=src('god-'+n);im.alt='';b.append(im,el('span','',name));b.onclick=()=>{cur=n;gods.forEach((g,m)=>g.classList.toggle('cur',m===n))};top.append(b);return b});
+  const says=['我教人民耕種、嚐百草，最適合當代班人！','我是土地之神，田頭田尾都歸我管，我才是最佳代班人！','我統帥五營，身手矯捷、武功高強，找我當代班人準沒錯！'].map((t,n)=>{const b=btn('say',t);b.onclick=()=>{if(cur===null)return;for(const[k,v]of link)if(v===n)link.delete(k);link.set(cur,n);state=null;gods[cur].classList.remove('cur');cur=null;draw()};low.append(b);return b});
+  const RIGHT=[1,2,0];
+  const draw=()=>{const r=area.getBoundingClientRect();svg.innerHTML='';for(const[g,t]of link){const a=gods[g].getBoundingClientRect(),b=says[t].getBoundingClientRect(),l=document.createElementNS(svg.namespaceURI,'line');
+    for(const[k,v]of Object.entries({x1:a.left+a.width/2-r.left,y1:a.bottom-r.top,x2:b.left+b.width/2-r.left,y2:b.top-r.top,'stroke-width':5,stroke:state?(RIGHT[g]===t?'#1d8a4b':'#d63a2a'):'#1f3440'}))l.setAttribute(k,v);svg.append(l)}};
+  area.append(top,low,svg);wrap.append(area);return()=>{state=true;draw();return RIGHT.every((t,g)=>link.get(g)===t)}}});
+function loupe(img){if(!img)return;img.onclick=null;const lens=el('div','lens');lens.hidden=true;const w=img.parentNode;w.classList.add('loupe');w.append(lens);
+ const move=e=>{const r=img.getBoundingClientRect(),p=w.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;if(x<0||y<0||x>r.width||y>r.height){lens.hidden=true;return}lens.hidden=false;
+  lens.style.left=e.clientX-p.left-75+'px';lens.style.top=e.clientY-p.top-(y<170?-30:180)+'px';lens.style.backgroundImage=`url("${img.src}")`;lens.style.backgroundSize=`${r.width*2.8}px ${r.height*2.8}px`;lens.style.backgroundPosition=`${75-x*2.8}px ${75-y*2.8}px`};
+ img.onpointerdown=e=>{img.setPointerCapture(e.pointerId);move(e)};img.onpointermove=move;img.onpointercancel=()=>lens.hidden=true;
+ w.after(el('p','','手指按住圖片滑動，可以局部放大；數龍時慢慢找。'))}
+function show(level,i){
+ const set=SETS[level],solved=done[level]||(done[level]={});box.hidden=false;box.innerHTML='';
+ const head=el('div','quiz-head'),back=el('button','','← 返回');back.onclick=()=>{box.hidden=true;card()};
+ head.append(back,el('strong','',`${set.name}｜${set.sub}`));box.append(head);
+ if(i>=set.q.length){const n=Object.keys(solved).length;box.append(el('h2','',`已完成 ${n} / ${set.q.length} 關`));
+  if(set.pre==='bh')box.append(el('p','','最後想一想：你會請誰替海神娘娘代班？為什麼？'));
+  const again=el('button','quiz-go','重新作答');again.onclick=()=>{done[level]={};save();show(level,0)};box.append(again);return}
+ const [page,parts]=set.q[i];
+ const pic=(name,alt)=>{const im=el('img','quiz-page'),f=name+'.jpg';im.src=IMG[f]||'./assets/quiz/'+f;im.alt=alt;im.onclick=()=>im.classList.toggle('zoom');const w=el('div','quiz-pic');w.append(im);return w};
+ box.append(el('p','',`第 ${i+1} / ${set.q.length} 關${solved[i]?'　✓ 已答對':''}`),el('p','quiz-ask',HINT[level][page]));
+ if(!(level==='basic'&&[2,3,6,8].includes(page))&&!(level==='advanced'&&[7,11].includes(page)))box.append(pic(`${set.pre}-${page}`,`第 ${i+1} 關圖片`));
+ const win=()=>{solved[i]=true;save()};
+ const checks=parts.map((p,k)=>{const wrap=el('fieldset');wrap.append(el('legend','',p.label));box.append(wrap);
+  if(EXTRA[p.t])return EXTRA[p.t](wrap,win,pic,p);
+  if(level==='basic'&&page===6)wrap.append(pic('bl-6'+'abc'[k],p.label));
+  if(p.t==='text'){const input=el('input');input.setAttribute('aria-label',p.label);wrap.append(input);return()=>p.ok.some(a=>norm(a)===norm(input.value))}
+  if(p.t==='self'){const b=el('button','','我畫好了，看口訣');b.type='button';let ok=false;b.onclick=()=>{ok=true;b.textContent=p.ans};wrap.append(b);return()=>ok}
+  const inputs=p.opts.map(o=>{const l=el('label'),c=el('input');c.type=p.t==='one'?'radio':'checkbox';c.name='q'+k;c.value=o;l.append(c,' '+o);wrap.append(l);return c});
+  return()=>{const picked=inputs.filter(c=>c.checked).map(c=>c.value);return p.t==='one'?picked[0]===p.ans:p.need.every(v=>picked.includes(v))&&picked.every(v=>p.need.includes(v)||p.extra.includes(v))}});
+ const msg=el('p','quiz-msg'),go=el('button','quiz-go','送出答案'),next=el('button','',i===set.q.length-1?'看結果':'下一關 →');
+ msg.setAttribute('role','status');
+ go.onclick=()=>{const wrong=checks.map((f,k)=>f()?null:parts[k].label).filter(Boolean);if(!wrong.length){solved[i]=true;save();msg.textContent='答對了！'}else msg.textContent='再觀察看看：'+wrong.join('、')};
+ next.onclick=()=>show(level,i+1);if(['draw','spot','pics'].includes(parts[0].t))go.hidden=true;box.append(go,next,msg);if(level==='basic'&&page===4)loupe(box.querySelector('.quiz-page'));box.scrollTop=0}
+function card(){
+ const list=document.querySelector('main .mission-list');document.querySelector('.quiz-card')?.remove();
+ if(!list||!list.textContent.includes('屋脊'))return;
+ const c=el('div','quiz-card');c.append(el('h3','','選擇題目難度'));
+ const locked=document.querySelector('main').textContent.includes('模擬到站');
+ for(const [id,set] of Object.entries(SETS)){const b=el('button','',`${set.name}｜${set.sub}（${Object.keys(done[id]||{}).length}/${set.q.length}）`);b.disabled=locked;b.onclick=()=>show(id,0);c.append(b)}
+ if(locked)c.append(el('p','','到站後即可作答'));
+ list.before(c)}
+let busy=false;new MutationObserver(()=>{if(busy)return;busy=true;requestAnimationFrame(()=>{const list=document.querySelector('main .mission-list');if(list&&!document.querySelector('.quiz-card'))card();busy=false})}).observe(document.querySelector('main'),{childList:true,subtree:true});
+})();
