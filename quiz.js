@@ -151,7 +151,7 @@ function card(){
  const list=document.querySelector('main .mission-list');document.querySelector('.quiz-card')?.remove();
  if(!list||!list.textContent.includes('屋脊'))return;
  const c=el('div','quiz-card');c.append(el('h3','','選擇題目難度'));
- const locked=document.querySelector('main').textContent.includes('模擬到站');
+ const locked=!arrived[0];
  for(const [id,set] of Object.entries(SETS)){const b=el('button','',`${set.name}｜${set.sub}（${Object.keys(done[id]||{}).length}/${set.q.length}）`);b.disabled=locked;b.onclick=()=>stageList(id);c.append(b)}
  if(locked)c.append(el('p','','到站後即可作答'));
  list.hidden=true;list.before(c)}
