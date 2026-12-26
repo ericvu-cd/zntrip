@@ -231,3 +231,28 @@ main .tag{width:fit-content!important}
 .island-pin small{font-size:11px;font-weight:700;margin-left:4px;color:#b5472a}
 header{user-select:none;-webkit-user-select:none;touch-action:manipulation}
 body.demo-on header::after{content:'測試模式';position:absolute;left:0;top:calc(100% + 6px);background:#ffd07a;color:#173f49;border:2px solid #173f49;font-size:12px;font-weight:700;border-radius:99px;padding:2px 12px;white-space:nowrap}
+.draw-wrap{position:relative;width:min(100%,44vh);margin:0 auto}.draw-wrap[hidden]{display:none}
+.draw-wrap .draw-pad{width:100%;height:auto;border:3px dashed #173f49}
+.draw-hint{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;color:#789;font-weight:700}.draw-hint[hidden]{display:none}
+.draw-result figure{margin:0 0 12px;text-align:center;font-weight:700}
+.quiz-overlay button:disabled{opacity:.4}.quiz-actions .quiz-next[hidden]{display:none}
+.quiz-overlay:has(.draw-wrap) .quiz-bar,.quiz-overlay:has(.draw-wrap) .quiz-bar+p,.quiz-overlay:has(.draw-wrap) legend{display:none}
+.quiz-overlay:has(.draw-wrap) fieldset{border:0;background:transparent;padding:0;margin:0}
+.quiz-overlay:has(.draw-wrap) .quiz-ask{font-size:16px;margin:10px auto}
+.quiz-overlay .draw-wrap{width:min(100%,calc(100dvh - 250px));min-width:180px}
+.quiz-overlay:has(.draw-wrap) .quiz-foot{margin-top:8px}
+.draw-result figure:first-child img{max-height:20vh}.draw-result figure:nth-child(2) img{max-height:44vh}
+.quiz-overlay .draw-wrap{width:min(100%,calc(100dvh - 345px));min-width:230px;overflow:hidden;border:2px solid #173f49;border-radius:12px;background:#fff}
+.draw-wrap img{display:block;width:100%}.draw-wrap .draw-pad{position:absolute;inset:0;width:100%;height:100%;border:0;border-radius:0;touch-action:none;transition:opacity 1.2s}.draw-pad.gone{opacity:0;pointer-events:none}
+.wake-ask{margin:6px 0;text-align:center;font-weight:700;font-size:16px}.wake-ask b{font-size:24px;background:#ffd07a;border-radius:8px;padding:0 8px}
+.wake-list{list-style:none;margin:8px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,1fr);gap:4px}.wake-list li{text-align:center;font-size:15px;font-weight:700;padding:4px 0;border:2px solid #173f4933;border-radius:8px;background:#fff}
+.wake-list li.now{border-color:#d4603a;background:#ffd07a}.wake-list li.found{background:#1d8a4b;border-color:#1d8a4b;color:#fff}
+.wake-ring{position:absolute;width:16%;aspect-ratio:1;border:5px solid #d4603a;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none;animation:wake 1s infinite}.wake-ring[hidden]{display:none}@keyframes wake{50%{opacity:.25}}
+.wake-tag{position:absolute;transform:translate(-50%,-50%);background:#1d8a4b;color:#fff;font-weight:700;padding:4px 12px;border-radius:99px;white-space:nowrap;pointer-events:none}
+.quiz-overlay:has(.wake-list) .quiz-ask{display:none}
+.quiz-overlay .draw-wrap{width:min(100%,calc(100dvh - 310px));min-width:200px}
+.wake-list li{padding:2px 0}.quiz-overlay:has(.wake-list) .quiz-foot{margin-top:6px;padding-top:8px}
+.draw-wrap .draw-pad{background:transparent!important}
+body .town-stage .island-pin.island-pin.island-pin{background:#fff!important;color:#173f49!important}
+body .town-stage .island-pin.island-pin.island-pin.here{background:#ffd07a!important}
+.phone-nav button{font-size:0!important;min-height:48px}.phone-nav button strong{display:block;font-size:16px;margin:0}
