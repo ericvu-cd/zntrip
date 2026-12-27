@@ -409,3 +409,5 @@ body .town-stage .island-pin.island-pin.island-pin.here{background:#ffd07a!impor
 .chen-token span{align-self:end;font-size:13px;font-weight:800}.chen-token small{color:#727568;font-size:11px}
 .chen-answer-explanation{margin-top:10px;padding:11px 13px;border:1px solid #cbd8c5;border-radius:12px;background:#eef3ea;color:#334a35}
 .chen-answer-explanation[hidden]{display:none}.chen-answer-explanation strong{font-size:12px}.chen-answer-explanation p{margin:5px 0 0;font-size:14px;line-height:1.6}
+
+.quiz-overlay .quiz-collect:disabled{opacity:.5}
