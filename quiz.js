@@ -35,7 +35,7 @@ if(!done.order){if(done.basic)done.basic=Object.fromEntries(Object.entries(done.
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
 const norm=s=>s.replace(/[\s　]/g,'').replace(/臺/g,'台');
-const box=el('div','quiz-overlay');box.hidden=true;document.body.append(box);
+const box=el('div','quiz-overlay');box.hidden=true;document.body.append(box);['phoneMap','drawerCollapse'].forEach(id=>document.getElementById(id)?.addEventListener('click',()=>{box.hidden=true}));
 
 const mark=(node,ok)=>{node.classList.add(ok?'right':'wrong');node.dataset.mark=ok?'✓ 答對':'✗ 再想想'};
 const EXTRA={
@@ -135,47 +135,97 @@ function viewer(source,alt){
  im.onpointerup=e=>{f.delete(e.pointerId);if(f.size||moved>10){last=0;return}const now=Date.now();if(now-last<320){zoom(s>1?1/s:2.5,e.clientX,e.clientY);last=0}else last=now};
  im.onpointercancel=e=>f.delete(e.pointerId);
  v.onwheel=e=>{e.preventDefault();zoom(e.deltaY<0?1.15:.87,e.clientX,e.clientY)}}
+window.openQuizViewer=viewer;
+window.renderChenStage=({index,item,solved:wasSolved,completed,onBack,onCheck,onCollect})=>{
+ box.hidden=false;box.innerHTML='';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
+ let isSolved=wasSolved,doneCount=completed;
+ const head=el('div','quiz-head'),back=el('button','','← 關卡清單');back.type='button';back.onclick=onBack;head.append(back,el('strong','','陳家古厝 · '+item.title));box.append(head);
+ const meta=el('p','quiz-stage-meta');box.append(meta);
+ const bar=el('div','quiz-bar'),fill=el('i');bar.append(fill);box.append(bar);
+ const updateProgress=()=>{meta.textContent='現場觀察　·　關卡 '+(index+1)+' / 7　·　'+doneCount+' / 7 完成';fill.style.width=(doneCount/7*100)+'%'};updateProgress();
+ const story=el('section','quiz-clue-card');story.append(el('span','quiz-clue-label','故事線索'),el('p','quiz-ask',item.intro));box.append(story);
+ const question=el('section','quiz-clue-card');question.classList.add('chen-question-card');question.append(el('span','quiz-clue-label','本關任務'),el('p','quiz-ask',item.question));box.append(question);
+ const image=el('img','quiz-page chen-question-image');image.src='./assets/puzzles/'+item.diagramImage;image.alt='陳家古厝「'+item.title+'」題圖';image.onclick=()=>viewer(image.src,image.alt);const figure=el('figure','quiz-pic chen-question-figure');figure.append(image,el('figcaption','chen-image-caption','點圖放大查看題圖'));box.append(figure);
+ const hint=el('details','chen-hint'),summary=el('summary','','需要提示？點開查看');hint.append(summary,el('p','',item.hint));box.append(hint);
+ const answerCard=el('fieldset','quiz-answer-card chen-interaction-card'),legend=el('legend','','動手解題');answerCard.append(legend);box.append(answerCard);
+ const makeStepper=(label,max,onChange)=>{const row=el('div','chen-stepper'),minus=el('button','chen-step-button','−'),value=el('strong','chen-step-value','0'),plus=el('button','chen-step-button','+');let current=0;minus.type=plus.type='button';minus.setAttribute('aria-label',label+'減少');plus.setAttribute('aria-label',label+'增加');const paint=()=>{value.textContent=String(current);minus.disabled=current<=0;plus.disabled=current>=max;onChange(current)};minus.onclick=()=>{current=Math.max(0,current-1);paint()};plus.onclick=()=>{current=Math.min(max,current+1);paint()};row.append(el('span','chen-step-label',label),minus,value,plus);paint();return row};
+ let readAnswer=()=>'';
+ if(index===0){
+  const digits=[0,0,0];const controls=el('div','chen-code-digits');digits.forEach((_,n)=>controls.append(makeStepper('第 '+(n+1)+' 位數字',9,value=>{digits[n]=value})));answerCard.append(el('p','chen-interaction-instruction','依門環方位與八卦卦序，轉動三位數密碼。'),controls);readAnswer=()=>digits.join('');
+ }else if(index===1||index===3){
+  const target=index===1?'TAOKAS':'GHOSTMONEY',bankLetters=index===1?'TAOKASREN':'GHOSTMONEY',chosen=[],slotWrap=el('div','chen-letter-slots'),bank=el('div','chen-letter-bank'),tip=el('p','chen-interaction-instruction',index===1?'按題圖編號順序點選六個字母。':'把模板上的字母排成兩個英文單字。');
+  const paint=()=>{slotWrap.innerHTML='';for(let n=0;n<target.length;n++){const slot=el('button','chen-letter-slot',chosen[n]?.letter||'＿');slot.type='button';slot.setAttribute('aria-label','字母位置 '+(n+1));slot.onclick=()=>{if(chosen[n]){chosen.splice(n,1);paint()}};slotWrap.append(slot)}bank.innerHTML='';bankLetters.split('').forEach((letter,n)=>{const tile=el('button','chen-letter-tile',letter);tile.type='button';tile.dataset.letterId=letter+'-'+n;tile.onclick=()=>{if(chosen.length>=target.length)return;chosen.push({letter,letterId:letter+'-'+n});paint()};if(chosen.some(x=>x.letterId===letter+'-'+n))tile.disabled=true;bank.append(tile)})};paint();answerCard.append(tip,slotWrap,bank);readAnswer=()=>chosen.length===target.length?(index===1?chosen.map(x=>x.letter).join(''):chosen.slice(0,5).map(x=>x.letter).join('')+' '+chosen.slice(5).map(x=>x.letter).join('')):'';
+ }else if(index===2){
+  const counts=[0,0,0,0],formula=el('p','chen-running-total','0 × 0 + 0 − 0 = 0'),controls=el('div','chen-count-grid');['第 1 格人頭','第 2 格人頭','第 3 格人頭','第 4 格人頭'].forEach((label,n)=>controls.append(makeStepper(label,9,value=>{counts[n]=value;formula.textContent=counts[0]+' × '+counts[1]+' + '+counts[2]+' − '+counts[3]+' = '+(counts[0]*counts[1]+counts[2]-counts[3])})));answerCard.append(el('p','chen-interaction-instruction','依彩繪花磚數出四格人頭，再用下方計算器完成題圖算式。'),controls,formula);readAnswer=()=>String(counts[0]*counts[1]+counts[2]-counts[3]);
+ }else if(index===4){
+  const options=['梅花','菊花','水仙','佛手柑','百合','菜頭'],choices=el('div','chen-choice-grid');let selected='';options.forEach(name=>{const b=el('button','chen-choice',name);b.type='button';b.setAttribute('aria-pressed','false');b.onclick=()=>{selected=name;choices.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)))};choices.append(b)});answerCard.append(el('p','chen-interaction-instruction','點選一種沒有出現在正廳彩繪中的植物。'),choices);readAnswer=()=>selected;
+ }else if(index===5){
+  const tokens=[['鳳梨',3,'🍍'],['壽桃',2,'壽'],['麒麟',1,'麟'],['元寶',5,'元'],['蘋果',4,'🍎'],['小孩',0,'童']],selected=new Set(),choices=el('div','chen-token-grid'),total=el('p','chen-running-total','已選 0 / 3 · 合計 —');tokens.forEach(([name,value,icon])=>{const b=el('button','chen-token');b.type='button';b.setAttribute('aria-pressed','false');b.append(el('strong','chen-token-icon',icon),el('span','',name),el('small','',value+' 分'));b.onclick=()=>{if(selected.has(name))selected.delete(name);else if(selected.size<3)selected.add(name);b.setAttribute('aria-pressed',String(selected.has(name)));const sum=tokens.filter(t=>selected.has(t[0])).reduce((a,t)=>a+t[1],0);total.textContent='已選 '+selected.size+' / 3 · 合計 '+(selected.size===3?sum:'—')};choices.append(b)});answerCard.append(el('p','chen-interaction-instruction','選出三位長者手上的信物，配對分數並加總。'),choices,total);readAnswer=()=>selected.size===3?String(tokens.filter(t=>selected.has(t[0])).reduce((a,t)=>a+t[1],0)):'';
+ }else{
+  let bamboo=0,wood=0;const total=el('p','chen-running-total','材料總價：0 元'),controls=el('div','chen-count-grid');controls.append(makeStepper('竹片（10 元／支）',30,value=>{bamboo=value;total.textContent='材料總價：'+(bamboo*10+wood*30)+' 元'}),makeStepper('木板（30 元／片）',10,value=>{wood=value;total.textContent='材料總價：'+(bamboo*10+wood*30)+' 元'}));answerCard.append(el('p','chen-interaction-instruction','依木框材料數量調整竹片和木板，再核對總價。麻繩、泥土不計費。'),controls,total);readAnswer=()=>String(bamboo*10+wood*30);
+ }
+ const collectKey=String(index),collect=el('button','quiz-collect',handbook[1]?.clues?.[collectKey]?'✓ 已收進到訪手札':'收進到訪手札');collect.type='button';collect.onclick=()=>{onCollect();collect.textContent='✓ 已收進到訪手札';toast('已收進到訪手札')};box.append(collect);
+ const explanation=el('section','chen-answer-explanation');explanation.hidden=!isSolved;if(item.explanation){explanation.append(el('strong','','解題說明'),el('p','',item.explanation));box.append(explanation)}
+ const msg=el('p','quiz-msg');msg.setAttribute('role','status');const check=el('button','quiz-go','檢查答案'),next=el('button','quiz-next',index===6?'回關卡清單':'下一關 →');next.type=check.type='button';
+ const ready=()=>{next.disabled=!isSolved;next.classList.toggle('quiz-go',isSolved)};const feedback=(text,ok)=>{msg.textContent=text;msg.className='quiz-msg '+(ok?'good':'bad');ready()};
+ check.onclick=()=>{const value=readAnswer();if(value===''){feedback('先完成上方互動，再檢查答案。',false);return}const ok=onCheck(value);if(ok){if(!isSolved)doneCount=Math.min(7,doneCount+1);isSolved=true;updateProgress();if(item.explanation)explanation.hidden=false;feedback('答對了！本關已完成。',true)}else feedback('答案還不正確，再觀察現場和題圖試試。',false)};
+ next.onclick=()=>index===6?onBack():renderStage(1,index+1);const foot=el('div','quiz-foot'),actions=el('div','quiz-actions');actions.append(check,next);foot.append(msg,actions);box.append(foot);if(isSolved)feedback('本關已完成。',true);else ready();box.scrollTop=0;
+};
 function stageList(level){
- const set=SETS[level],solved=done[level]||(done[level]={}),n=set.q.filter((_,i)=>solved[i]).length;box.hidden=false;box.innerHTML='';box.onchange=box.oninput=box.onpointerup=null;
- const head=el('div','quiz-head'),back=el('button','','← 返回');back.onclick=()=>{box.hidden=true;card()};head.append(back,el('strong','',`${set.name}｜${set.sub}`));
- const items=el('div','stage-list');set.q.forEach((_,i)=>{const b=el('button',solved[i]?'stage done':'stage');b.type='button';b.append(el('b','',String(i+1)),el('span','',TITLES[level][i]),el('em','',solved[i]?'✓ 已完成':'未完成'));b.onclick=()=>show(level,i);items.append(b)});
- box.append(head,el('p','quiz-ask',`已完成 ${n} / ${set.q.length}　點任一任務開始`),items);
- if(n===set.q.length&&level==='advanced')box.append(el('p','quiz-ask','最後想一想：你會請誰替海神娘娘代班？為什麼？'));
- if(n){const again=el('button','','清除紀錄，重新作答');again.onclick=()=>{done[level]={};save();stageList(level)};box.append(again)}
- box.scrollTop=0}
+ const set=SETS[level],solved=done[level]||(done[level]={}),n=set.q.filter((_,i)=>solved[i]).length;
+ box.hidden=false;box.innerHTML='';box.onchange=box.oninput=box.onpointerup=null;box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
+ const head=el('div','quiz-head'),back=el('button','','← 慈裕宮玩法');back.onclick=()=>{box.hidden=true;card()};head.append(back,el('strong','','慈裕宮 · '+set.name));
+ const progress=el('div','quiz-level-progress');progress.append(el('span','',n+' / '+set.q.length+' 關完成'));
+ const bar=el('div','quiz-bar'),fill=el('i');fill.style.width=(n/set.q.length*100)+'%';bar.append(fill);
+ const items=el('div','stage-list');set.q.forEach((_,i)=>{const b=el('button',solved[i]?'stage done':'stage');b.type='button';b.append(el('b','',String(i+1)),el('span','',TITLES[level][i]),el('em','',solved[i]?'✓ 已完成':'開始'));b.onclick=()=>show(level,i);items.append(b)});
+ box.append(head,progress,bar,el('p','quiz-list-note','關卡可任選；進度會分別保存。'),items);
+ if(n===set.q.length&&level==='advanced')box.append(el('p','quiz-end-note','最後想一想：你會請誰替海神娘娘代班？為什麼？'));
+ if(n){const again=el('button','quiz-reset','清除本難度進度');again.onclick=()=>{done[level]={};save();stageList(level)};box.append(again)}
+ box.scrollTop=0
+}
 function show(level,i){
- const set=SETS[level],solved=done[level]||(done[level]={});box.hidden=false;box.innerHTML='';
- const head=el('div','quiz-head'),back=el('button','','← 清單');back.onclick=()=>stageList(level);
- head.append(back,el('strong','',`${set.name}｜${set.sub}`));box.append(head);
+ const set=SETS[level],solved=done[level]||(done[level]={});box.hidden=false;box.innerHTML='';box.setAttribute('role','dialog');box.setAttribute('aria-modal','true');
+ const head=el('div','quiz-head'),back=el('button','','← 關卡清單');back.onclick=()=>stageList(level);head.append(back,el('strong','','慈裕宮 · '+set.name));box.append(head);
  if(i>=set.q.length)return stageList(level);
  const [page,parts]=set.q[i];
+ box.append(el('p','quiz-stage-meta',set.sub+'　·　關卡 '+(i+1)+' / '+set.q.length+(solved[i]?'　·　已完成':'')));
+ const bar=el('div','quiz-bar'),fill=el('i');fill.style.width=((i+1)/set.q.length*100)+'%';bar.append(fill);box.append(bar);
  const pic=(name,alt)=>{const im=el('img','quiz-page'),f=name+'.jpg';im.src=IMG[f]||'./assets/quiz/'+f;im.alt=alt;im.onclick=()=>viewer(im.src,alt);const w=el('div','quiz-pic');w.append(im);return w};
- box.append(el('p','',`第 ${i+1} / ${set.q.length} 關${solved[i]?'　✓ 已答對':''}`),el('p','quiz-ask',HINT[level][page]));
- if(!(level==='basic'&&[2,3,6,8,9].includes(page))&&!(level==='advanced'&&[5,7,11].includes(page)))box.append(pic(`${set.pre}-${page}`,`第 ${i+1} 關圖片`));
+ const clue=el('section','quiz-clue-card');clue.append(el('span','quiz-clue-label','現場線索'),el('p','quiz-ask',HINT[level][page]));box.append(clue);
+ if(!(level==='basic'&&[2,3,6,8,9].includes(page))&&!(level==='advanced'&&[5,7,11].includes(page))){const figure=pic(set.pre+'-'+page,'慈裕宮第 '+(i+1)+' 關題圖');figure.classList.add('quiz-clue-image');box.append(figure)}
+ const clueKey=level+'-'+page,clueFile=set.pre+'-'+page+'.jpg',collect=el('button','quiz-collect',handbook[0]?.clues?.[clueKey]?'✓ 已收進到訪手札':'收進到訪手札');collect.type='button';collect.onclick=()=>{recordClue(0,clueKey,{title:'慈裕宮 · '+TITLES[level][i],note:HINT[level][page],image:IMG[clueFile]||'./assets/quiz/'+clueFile});collect.textContent='✓ 已收進到訪手札';toast('已收進到訪手札')};box.append(collect);
  const win=()=>{solved[i]=true;save()};
- const checks=parts.map((p,k)=>{const wrap=el('fieldset');wrap.append(el('legend','',p.label));box.append(wrap);
+ const checks=parts.map((p,k)=>{const wrap=el('fieldset','quiz-answer-card');wrap.append(el('legend','',p.label));box.append(wrap);
   if(EXTRA[p.t])return EXTRA[p.t](wrap,win,pic,p);
   if(level==='basic'&&page===6)wrap.append(pic('bl-6'+'abc'[k],p.label));
-  if(p.t==='text'){const input=el('input');input.setAttribute('aria-label',p.label);wrap.append(input);return()=>p.ok.some(a=>norm(a)===norm(input.value))}
+  if(p.t==='text'){const input=el('input');input.setAttribute('aria-label',p.label);input.placeholder='輸入你的答案';wrap.append(input);return()=>p.ok.some(a=>norm(a)===norm(input.value))}
   if(p.t==='self'){const b=el('button','','我畫好了，看口訣');b.type='button';let ok=false;b.onclick=()=>{ok=true;b.textContent=p.ans};wrap.append(b);return()=>ok}
   const inputs=p.opts.map(o=>{const l=el('label'),c=el('input');c.type=p.t==='one'?'radio':'checkbox';c.name='q'+k;c.value=o;l.append(c,' '+o);wrap.append(l);return c});
   return()=>{const picked=inputs.filter(c=>c.checked).map(c=>c.value);return p.t==='one'?picked[0]===p.ans:p.need.every(v=>picked.includes(v))&&picked.every(v=>p.need.includes(v)||p.extra.includes(v))}});
- const msg=el('p','quiz-msg'),go=el('button','quiz-go','送出答案'),next=el('button','',i===set.q.length-1?'回任務清單':'下一關 →');
+ const msg=el('p','quiz-msg'),go=el('button','quiz-go','檢查答案'),next=el('button','quiz-next',i===set.q.length-1?'回關卡清單':'下一關 →');
  msg.setAttribute('role','status');
- go.onclick=()=>{const wrong=checks.map((f,k)=>f()?null:parts[k].label).filter(Boolean);if(!wrong.length){solved[i]=true;save();feedback(i===set.q.length-1?'答對了！按「回任務清單」':'答對了！按「下一關」繼續')}else feedback('再觀察看看：'+wrong.join('、'))};
- next.onclick=()=>show(level,i+1);if(['draw','spot','pics','puzzle','grid'].includes(parts[0].t))go.hidden=true;const foot=el('div','quiz-foot'),row=el('div','quiz-actions');row.append(go,next);foot.append(msg,row);box.append(foot);
- const bar=el('div','quiz-bar'),fill=el('i');fill.style.width=(i+1)/set.q.length*100+'%';bar.append(fill);head.after(bar);
- const ready=()=>{const ok=!!solved[i];next.classList.toggle('quiz-go',ok);go.classList.toggle('quiz-go',!ok)};ready();
+ go.onclick=()=>{const wrong=checks.map((f,k)=>f()?null:parts[k].label).filter(Boolean);if(!wrong.length){solved[i]=true;save();feedback(i===set.q.length-1?'答對了！':'答對了！可以繼續下一關。')}else feedback('再觀察看看：'+wrong.join('、'))};
+ next.onclick=()=>i===set.q.length-1?stageList(level):show(level,i+1);
+ if(['draw','spot','pics','puzzle','grid'].includes(parts[0].t))go.hidden=true;
+ const foot=el('div','quiz-foot'),row=el('div','quiz-actions');row.append(go,next);foot.append(msg,row);box.append(foot);
+ const ready=()=>{const ok=!!solved[i];next.disabled=!ok;next.classList.toggle('quiz-go',ok);go.classList.toggle('quiz-go',!ok)};
  const feedback=text=>{msg.textContent=text;msg.className='quiz-msg '+(solved[i]&&text.startsWith('答對')?'good':'bad');ready()};
- box.onchange=box.oninput=()=>{msg.textContent='';msg.className='quiz-msg'};
- box.onpointerup=()=>setTimeout(ready,50);box.scrollTop=0}
+ ready();box.onchange=box.oninput=()=>{msg.textContent='';msg.className='quiz-msg'};box.onpointerup=()=>setTimeout(ready,50);box.scrollTop=0
+}
 function card(){
- const list=document.querySelector('main .mission-list');document.querySelector('.quiz-card')?.remove();
- if(!list||!list.textContent.includes('屋脊'))return;
- const c=el('div','quiz-card');c.append(el('h3','','選擇題目難度'));
+ const list=document.querySelector('main .mission-list'),siteTitle=document.querySelector('#game h1')?.textContent.trim();
+ document.querySelector('.quiz-card')?.remove();
+ if(!list||siteTitle!=='慈裕宮')return;
+ const c=el('section','quiz-card');
+ c.append(el('div','tag','慈裕宮 · 玩法選擇'),el('h2','','選擇探索難度'),el('p','quiz-card-intro','兩種玩法各自保存進度，進入後可任選關卡。'));
  const locked=!arrived[0];
- for(const [id,set] of Object.entries(SETS)){const b=el('button','',`${set.name}｜${set.sub}（${Object.keys(done[id]||{}).length}/${set.q.length}）`);b.disabled=locked;b.onclick=()=>stageList(id);c.append(b)}
- if(locked)c.append(el('p','','到站後即可作答'));
- list.hidden=true;list.before(c)}
-let busy=false;new MutationObserver(()=>{if(busy)return;busy=true;requestAnimationFrame(()=>{const list=document.querySelector('main .mission-list');if(list&&!document.querySelector('.quiz-card'))card();busy=false})}).observe(document.querySelector('main'),{childList:true,subtree:true});
+ for(const [id,set] of Object.entries(SETS)){
+  const count=Object.keys(done[id]||{}).length,b=el('button','quiz-mode');b.type='button';b.disabled=locked;b.setAttribute('aria-label',set.name+'，'+set.q.length+' 關，已完成 '+count+' 關');
+  b.append(el('span','quiz-mode-top',set.name+' · '+set.q.length+' 關'),el('strong','',set.sub),el('span','quiz-mode-progress',count+' / '+set.q.length+' 關完成'));
+  const track=el('span','quiz-mode-track'),fill=el('i');fill.style.width=(count/set.q.length*100)+'%';track.append(fill);b.append(track);
+  b.onclick=()=>stageList(id);c.append(b)
+ }
+ if(locked)c.append(el('p','quiz-locked-note','抵達慈裕宮後即可選擇玩法.'));
+ list.hidden=true;list.before(c)
+}let busy=false;new MutationObserver(()=>{if(busy)return;busy=true;requestAnimationFrame(()=>{const list=document.querySelector('main .mission-list');if(list&&!document.querySelector('.quiz-card'))card();busy=false})}).observe(document.querySelector('main'),{childList:true,subtree:true});
 })();
