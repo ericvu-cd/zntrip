@@ -411,3 +411,22 @@ body .town-stage .island-pin.island-pin.island-pin.here{background:#ffd07a!impor
 .chen-answer-explanation[hidden]{display:none}.chen-answer-explanation strong{font-size:12px}.chen-answer-explanation p{margin:5px 0 0;font-size:14px;line-height:1.6}
 
 .quiz-overlay .quiz-collect:disabled{opacity:.5}
+
+/* 精簡版地點頁與關卡頁 */
+#game .site-meta{margin:6px 0 10px;font-size:14px;line-height:1.8}.site-arrived{display:inline-block;background:#1d8a4b;color:#fff;border-radius:99px;padding:0 10px;margin-right:8px;font-size:13px}
+#game .landmark-preview{margin:0 0 10px!important}#game .landmark-preview img{display:block;width:100%;height:96px!important;min-height:0!important;object-fit:cover}#game .landmark-preview figcaption{display:none}
+#game .site-start{margin:0 0 10px}
+.site-count{font-weight:700;margin:8px 0}
+.mission-list.site-stages{display:flex!important;flex-direction:column;gap:8px}
+main .site-stages button.site-stage{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;text-align:left;margin:0;padding:8px 12px}
+.site-stage b{width:30px;height:30px;border-radius:50%;background:#173f4918;display:flex;align-items:center;justify-content:center;flex:none}.site-stage span{flex:1;font-weight:700;font-size:16px}.site-stage em{font-style:normal;font-size:13px}
+main .site-stages button.site-stage.done{background:#1d8a4b!important;border-color:#1d8a4b!important;color:#fff!important}.site-stage.done b{background:#fff;color:#1d8a4b}
+.quiz-card>.tag,.quiz-card>h2,.quiz-card>.quiz-card-intro{display:none!important}
+.quiz-overlay .quiz-clue-card,.quiz-overlay .chen-hint,.quiz-overlay .chen-interaction-card,.quiz-overlay .chen-question-image{border:2px solid #173f49!important;border-radius:14px!important;background:#fff!important}
+.quiz-overlay .chen-question-card{border-left:6px solid #d4603a!important;padding:8px 12px;margin-top:8px;margin-bottom:8px}.quiz-overlay .chen-question-card .quiz-ask{margin:4px 0;font-size:16px}
+.quiz-overlay .quiz-clue-label,.quiz-overlay .chen-interaction-card legend{background:#ffd07a!important;color:#173f49!important;border-radius:99px;padding:2px 10px}
+.quiz-overlay .chen-question-image{max-height:34vh}.quiz-overlay .chen-question-figure{margin:0}
+.quiz-overlay .chen-hint{margin:8px auto;padding:10px 14px}.quiz-overlay .chen-hint summary{color:#173f49;font-weight:700}
+main .site-stages button.site-stage{flex-direction:row!important;justify-content:flex-start!important}
+.site-stages .site-stage>*{margin:0!important}
+.quiz-overlay .chen-hint{margin:6px auto;padding:8px 14px}

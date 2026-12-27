@@ -143,9 +143,9 @@ window.renderChenStage=({index,item,solved:wasSolved,completed,onBack,onCheck,on
  const meta=el('p','quiz-stage-meta');box.append(meta);
  const bar=el('div','quiz-bar'),fill=el('i');bar.append(fill);box.append(bar);
  const updateProgress=()=>{meta.textContent='現場觀察　·　關卡 '+(index+1)+' / 7　·　'+doneCount+' / 7 完成';fill.style.width=(doneCount/7*100)+'%'};updateProgress();
- const story=el('section','quiz-clue-card');story.append(el('span','quiz-clue-label','故事線索'),el('p','quiz-ask',item.intro));box.append(story);
  const question=el('section','quiz-clue-card');question.classList.add('chen-question-card');question.append(el('span','quiz-clue-label','本關任務'),el('p','quiz-ask',item.question));box.append(question);
  const image=el('img','quiz-page chen-question-image');image.src='./assets/puzzles/'+item.diagramImage;image.alt='陳家古厝「'+item.title+'」題圖';image.onclick=()=>viewer(image.src,image.alt);const figure=el('figure','quiz-pic chen-question-figure');figure.append(image);box.append(figure);
+ const story=el('details','chen-hint chen-story');story.append(el('summary','','📖 故事線索'),el('p','',item.intro));box.append(story);
  const hint=el('details','chen-hint'),summary=el('summary','','需要提示？點開查看');hint.append(summary,el('p','',item.hint));box.append(hint);
  const answerCard=el('fieldset','quiz-answer-card chen-interaction-card'),legend=el('legend','','動手解題');answerCard.append(legend);box.append(answerCard);
  const makeStepper=(label,max,onChange)=>{const row=el('div','chen-stepper'),minus=el('button','chen-step-button','−'),value=el('strong','chen-step-value','0'),plus=el('button','chen-step-button','+');let current=0;minus.type=plus.type='button';minus.setAttribute('aria-label',label+'減少');plus.setAttribute('aria-label',label+'增加');const paint=()=>{value.textContent=String(current);minus.disabled=current<=0;plus.disabled=current>=max;onChange(current)};minus.onclick=()=>{current=Math.max(0,current-1);paint()};plus.onclick=()=>{current=Math.min(max,current+1);paint()};row.append(el('span','chen-step-label',label),minus,value,plus);paint();return row};
@@ -164,11 +164,11 @@ window.renderChenStage=({index,item,solved:wasSolved,completed,onBack,onCheck,on
  }else{
   let bamboo=0,wood=0;const total=el('p','chen-running-total','材料總價：0 元'),controls=el('div','chen-count-grid');controls.append(makeStepper('竹片（10 元／支）',30,value=>{bamboo=value;total.textContent='材料總價：'+(bamboo*10+wood*30)+' 元'}),makeStepper('木板（30 元／片）',10,value=>{wood=value;total.textContent='材料總價：'+(bamboo*10+wood*30)+' 元'}));answerCard.append(el('p','chen-interaction-instruction','依木框材料數量調整竹片和木板，再核對總價。麻繩、泥土不計費。'),controls,total);readAnswer=()=>bamboo+','+wood;
  }
- const collectKey=String(index),collect=el('button','quiz-collect',handbook[1]?.clues?.[collectKey]?'✓ 已收進到訪手札':'收進到訪手札');collect.type='button';collect.disabled=!isSolved&&!handbook[1]?.clues?.[collectKey];if(collect.disabled)collect.textContent='答對後可收進到訪手札';collect.onclick=()=>{onCollect();collect.textContent='✓ 已收進到訪手札';toast('已收進到訪手札')};box.append(collect);
+ const keep=()=>{if(!handbook[1]?.clues?.[String(index)])onCollect()};if(isSolved)keep();
  const explanation=el('section','chen-answer-explanation');explanation.hidden=!isSolved;if(item.explanation){explanation.append(el('strong','','解題說明'),el('p','',item.explanation));box.append(explanation)}
  const msg=el('p','quiz-msg');msg.setAttribute('role','status');const check=el('button','quiz-go','檢查答案'),next=el('button','quiz-next',index===6?'回關卡清單':'下一關 →');next.type=check.type='button';
  const ready=()=>{next.disabled=!isSolved;next.classList.toggle('quiz-go',isSolved)};const feedback=(text,ok)=>{msg.textContent=text;msg.className='quiz-msg '+(ok?'good':'bad');ready()};
- check.onclick=()=>{const value=readAnswer();if(value===''){feedback('先完成上方互動，再檢查答案。',false);return}const ok=onCheck(value);if(ok){if(!isSolved)doneCount=Math.min(7,doneCount+1);isSolved=true;updateProgress();if(collect.disabled){collect.disabled=false;collect.textContent='收進到訪手札'}if(item.explanation)explanation.hidden=false;feedback('答對了！本關已完成。',true)}else feedback('答案還不正確，再觀察現場和題圖試試。',false)};
+ check.onclick=()=>{const value=readAnswer();if(value===''){feedback('先完成上方互動，再檢查答案。',false);return}const ok=onCheck(value);if(ok){if(!isSolved)doneCount=Math.min(7,doneCount+1);isSolved=true;updateProgress();if(item.explanation)explanation.hidden=false;keep();feedback('答對了！已收進到訪手札。',true)}else feedback('答案還不正確，再觀察現場和題圖試試。',false)};
  next.onclick=()=>index===6?onBack():renderStage(1,index+1);const foot=el('div','quiz-foot'),actions=el('div','quiz-actions');actions.append(check,next);foot.append(msg,actions);box.append(foot);if(isSolved)feedback('本關已完成。',true);else ready();box.scrollTop=0;
 };
 function stageList(level){
