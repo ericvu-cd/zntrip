@@ -256,3 +256,13 @@ body.demo-on header::after{content:'測試模式';position:absolute;left:0;top:c
 body .town-stage .island-pin.island-pin.island-pin{background:#fff!important;color:#173f49!important}
 body .town-stage .island-pin.island-pin.island-pin.here{background:#ffd07a!important}
 .phone-nav button{font-size:0!important;min-height:48px}.phone-nav button strong{display:block;font-size:16px;margin:0}
+.ornaments .pic-card{padding:5px!important}.ornaments .pic-card img{height:auto;aspect-ratio:1;border-radius:8px;object-fit:cover}.ornaments .pic-card span{display:block;padding-top:4px;font-size:17px}
+.quiz-overlay .ornaments .pic-card.right::after,.quiz-overlay .ornaments .pic-card.wrong::after{bottom:auto;top:-12px}
+.wg-list{display:flex;flex-direction:column;gap:6px}.quiz-overlay .wg-q{display:flex;align-items:center;gap:8px;text-align:left;padding:6px 10px;margin:0;border-color:#173f4933}.wg-q span{flex:1;font-size:14px}.wg-q b{display:flex;gap:3px}.wg-q i{width:26px;height:28px;line-height:28px;text-align:center;font-style:normal;font-size:18px;border-bottom:3px solid #173f49}
+.quiz-overlay .wg-q.now{border-color:#d4603a;background:#fff3dc}.quiz-overlay .wg-q.done{background:#1d8a4b;border-color:#1d8a4b;color:#fff}.wg-q.done i{border-color:#fff}
+.wg-board{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;max-width:300px;margin:12px auto 0}.quiz-overlay .wg-board button{aspect-ratio:1;padding:0;font-size:28px;font-weight:700;color:#b5261a}
+.quiz-overlay .wg-board button.found{background:#d9f0e1;border-color:#1d8a4b}.quiz-overlay .wg-board button.pick{background:#ffd07a;border-color:#d4603a}.quiz-overlay .wg-board button.miss{background:#fde3df;border-color:#d63a2a}
+.quiz-overlay:has(.wg-board) .quiz-bar+p{display:none}
+.quiz-overlay:has(.wg-board) .quiz-ask{font-size:15px;margin:8px auto}
+.quiz-overlay .wg-board{max-width:min(260px,calc((100dvh - 470px)));min-width:200px;gap:5px;margin-top:8px}.quiz-overlay .wg-board button{font-size:24px;min-height:0}
+.quiz-overlay .wg-q{padding:3px 10px}.quiz-overlay:has(.wg-board) .quiz-foot{margin-top:6px}
