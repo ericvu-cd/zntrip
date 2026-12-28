@@ -35,7 +35,7 @@ if(!done.order){if(done.basic)done.basic=Object.fromEntries(Object.entries(done.
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(done))}catch(e){}};
 const el=(tag,cls,text)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(text!=null)n.textContent=text;return n};
 const norm=s=>s.replace(/[\s　]/g,'').replace(/臺/g,'台');
-const box=el('div','quiz-overlay');box.hidden=true;document.body.append(box);['phoneMap','drawerCollapse'].forEach(id=>document.getElementById(id)?.addEventListener('click',()=>{box.hidden=true}));
+const box=el('div','quiz-overlay');box.hidden=true;document.body.append(box);['phoneMap','phoneTask','phoneBag','drawerCollapse'].forEach(id=>document.getElementById(id)?.addEventListener('click',()=>{box.hidden=true}));
 
 const mark=(node,ok)=>{node.classList.add(ok?'right':'wrong');node.dataset.mark=ok?'✓ 答對':'✗ 再想想'};
 const EXTRA={
@@ -145,7 +145,7 @@ window.renderChenStage=({index,item,solved:wasSolved,completed,onBack,onCheck,on
  const updateProgress=()=>{meta.textContent='現場觀察　·　關卡 '+(index+1)+' / 7　·　'+doneCount+' / 7 完成';fill.style.width=(doneCount/7*100)+'%'};updateProgress();
  const question=el('section','quiz-clue-card');question.classList.add('chen-question-card');question.append(el('span','quiz-clue-label','本關任務'),el('p','quiz-ask',item.question));box.append(question);
  const image=el('img','quiz-page chen-question-image');image.src='./assets/puzzles/'+item.diagramImage;image.alt='陳家古厝「'+item.title+'」題圖';image.onclick=()=>viewer(image.src,image.alt);const figure=el('figure','quiz-pic chen-question-figure');figure.append(image);box.append(figure);
- const story=el('details','chen-hint chen-story');story.append(el('summary','','📖 故事線索'),el('p','',item.intro));box.append(story);
+ const story=el('details','chen-hint chen-story');story.append(el('summary','','📖 爺爺的故事'),...(item.grandpa?[el('p','story-grandpa',item.grandpa),el('b','','知識小補帖')]:[]),el('p','',item.intro));box.append(story);
  const hint=el('details','chen-hint'),summary=el('summary','','需要提示？點開查看');hint.append(summary,el('p','',item.hint));box.append(hint);
  const answerCard=el('fieldset','quiz-answer-card chen-interaction-card'),legend=el('legend','','動手解題');answerCard.append(legend);box.append(answerCard);
  const makeStepper=(label,max,onChange)=>{const row=el('div','chen-stepper'),minus=el('button','chen-step-button','−'),value=el('strong','chen-step-value','0'),plus=el('button','chen-step-button','+');let current=0;minus.type=plus.type='button';minus.setAttribute('aria-label',label+'減少');plus.setAttribute('aria-label',label+'增加');const paint=()=>{value.textContent=String(current);minus.disabled=current<=0;plus.disabled=current>=max;onChange(current)};minus.onclick=()=>{current=Math.max(0,current-1);paint()};plus.onclick=()=>{current=Math.min(max,current+1);paint()};row.append(el('span','chen-step-label',label),minus,value,plus);paint();return row};
