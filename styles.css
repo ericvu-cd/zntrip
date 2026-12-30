@@ -453,3 +453,11 @@ main .site-stages button.site-stage{flex-direction:row!important;justify-content
 .award-btn{position:absolute;top:66px;right:10px;z-index:30;font:inherit;font-size:13px;font-weight:700;min-height:44px;padding:8px 12px;border-radius:99px;border:2px solid #173f49;background:#fff;color:#173f49;box-shadow:0 3px 8px #0003}
 .town-stage .island-pin[data-island="1"]{top:65%!important}
 .town-stage .island-pin[data-island="1"]{left:73%!important;top:63%!important}
+/* 數字鍵盤 */
+.quiz-overlay .chen-code-digits,.quiz-overlay .chen-count-grid,.quiz-overlay .chen-material-controls{display:flex!important;flex-wrap:wrap;gap:8px;justify-content:center}
+.quiz-overlay .chen-num-field{flex:1 1 60px;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 4px;border:2px solid #173f4955;border-radius:12px;background:#fff;color:#173f49}
+.chen-num-field span{font-size:12px}.chen-num-field strong{font-size:30px;line-height:1.2}
+.quiz-overlay .chen-num-field.cur{border-color:#d4603a;background:#fff3dc;box-shadow:0 0 0 2px #d4603a}
+.chen-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px auto 0;max-width:300px}
+.quiz-overlay .chen-keypad .chen-key{min-height:50px;font-size:24px;font-weight:700;border:2px solid #173f49;border-radius:12px;background:#fff;color:#173f49}
+.quiz-overlay .chen-keypad .chen-key-clear{font-size:16px}.chen-keypad .chen-key:last-child{grid-column:3}
