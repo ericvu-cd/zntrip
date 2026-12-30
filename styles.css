@@ -461,3 +461,4 @@ main .site-stages button.site-stage{flex-direction:row!important;justify-content
 .chen-keypad{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px auto 0;max-width:300px}
 .quiz-overlay .chen-keypad .chen-key{min-height:50px;font-size:24px;font-weight:700;border:2px solid #173f49;border-radius:12px;background:#fff;color:#173f49}
 .quiz-overlay .chen-keypad .chen-key-clear{font-size:16px}.chen-keypad .chen-key:last-child{grid-column:3}
+.egg-card .stamp-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}.egg-card button.stamp-slot{display:flex;flex-direction:column;align-items:center;gap:4px;margin:0;padding:6px;line-height:1.4}.stamp-slot img{width:100%!important}.stamp-slot i{font-style:normal;width:100%;aspect-ratio:1;border:3px dashed #173f4966;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:40px;color:#173f4966}.stamp-slot span{font-size:13px}
