@@ -1,9 +1,9 @@
 /* 背景音樂與音效 */
 (()=>{
-const KEY='zhunan-sound';let on=true;try{on=localStorage.getItem(KEY)!=='0'}catch(e){}
+const on=true;
 const tracks={map:new Audio('./assets/audio/bgm-map.mp3'),quiz:new Audio('./assets/audio/bgm-quiz.mp3')};
 for(const t of Object.values(tracks)){t.loop=true;t.preload='none'}
-let ctx=null,started=false;
+let ctx=null,out=null,started=false;
 const quizOpen=()=>!!document.querySelector('.quiz-overlay:not([hidden])');
 function music(){const want=on&&started&&!document.hidden?(quizOpen()?'quiz':'map'):null;
  for(const[name,t]of Object.entries(tracks)){if(name===want){if(t.paused)t.play().catch(()=>{})}else if(!t.paused)t.pause()}}
@@ -15,15 +15,11 @@ const SFX={tap:[[620,0,.05,.12,'triangle',420]],correct:[[784,0,.16,.22,'sine'],
 const last={};
 function sfx(name){window.lastSfx=name;if(!on||!ctx)return;const now=performance.now();if(now-(last[name]||0)<120)return;last[name]=now;
  for(const[f,at,len,vol,type,to]of SFX[name]){const o=ctx.createOscillator(),g=ctx.createGain(),t=ctx.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+len);
-  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(ctx.destination);o.start(t);o.stop(t+len+.02)}}
-function start(){if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(C)ctx=new C()}ctx?.resume?.();started=true;music()}
+  g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.min(vol*2.4,.9),t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+len);o.connect(g).connect(out);o.start(t);o.stop(t+len+.02)}}
+function start(){if(!ctx){const C=window.AudioContext||window.webkitAudioContext;if(C){ctx=new C();out=ctx.createDynamicsCompressor();out.connect(ctx.destination)}}ctx?.resume?.();started=true;music()}
 for(const type of['pointerup','keydown','click'])document.addEventListener(type,start,true);
 
-const btn=document.createElement('button');btn.type='button';btn.className='sound-btn';document.body.append(btn);
-const paint=()=>{btn.textContent=on?'🔊':'🔇';btn.setAttribute('aria-label',on?'關閉聲音':'開啟聲音')};paint();
-btn.onclick=()=>{on=!on;try{localStorage.setItem(KEY,on?'1':'0')}catch(e){}paint();music();sfx('tap')};
-
-document.addEventListener('click',e=>{const t=e.target.closest?.('button,summary,.egg');if(!t||t===btn)return;
+document.addEventListener('click',e=>{const t=e.target.closest?.('button,summary,.egg');if(!t)return;
  if(t.matches('.egg'))return sfx(t.id==='stationBuilding'?'train':'boat');
  sfx(t.closest('.puz')?'swap':'tap')},true);
 const GOOD=/^(✓ )?(答對|拼圖完成|四題全部答對)|龍神醒來/,BAD=/再觀察|還不正確|再想想|不是這一個|再選一次|請先完成/;
