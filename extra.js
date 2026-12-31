@@ -67,5 +67,5 @@ function refresh(){const p=progress(),n=p.filter(Boolean).length,label='🏅 集
  const got=dates();if(document.querySelector('.quiz-overlay:not([hidden])')||document.querySelector('.egg-pop'))return;
  const i=p.findIndex((ok,k)=>ok&&!got[k]);if(i<0)return;got[i]=today();localStorage.setItem('zhunan-stamps',JSON.stringify(got));openStamp(i)}
 refresh();setInterval(refresh,1000);
-document.getElementById('restart').addEventListener('click',()=>{if(!arrived[0]&&!arrived[1]&&!Object.keys(done).length){localStorage.removeItem('zhunan-temple-quiz');localStorage.removeItem('zhunan-stamps');location.reload()}});
+document.getElementById('restart').addEventListener('click',()=>{if(!arrived[0]&&!arrived[1]&&!Object.keys(done).length){localStorage.removeItem('zhunan-temple-quiz');localStorage.removeItem('zhunan-stamps');localStorage.removeItem('zhunan-intro');location.reload()}});
 })();
